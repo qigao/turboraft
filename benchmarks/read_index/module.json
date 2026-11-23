@@ -1,0 +1,25 @@
+{
+  "targets": {
+    "turboraft_read_index_benchmark": {
+      "kind": "executable",
+      "sources": {
+        "files": ["benchmark_read_index.c"]
+      },
+      "private": {
+        "defines": {
+          "_POSIX_C_SOURCE": "200809L"
+        },
+        "deps": ["turboraft_service", "turboraft_wal_storage"]
+      },
+      "when": {
+        "config": "benchmark",
+        "native": true,
+        "os": ["linux", "macos"]
+      },
+      "test": {
+        "name": "turboraft.benchmark_read_index",
+        "labels": ["benchmark"]
+      }
+    }
+  }
+}

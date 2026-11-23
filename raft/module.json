@@ -1,0 +1,631 @@
+{
+  "include": ["tests/module.json"],
+  "targets": {
+    "turboraft_core": {
+      "kind": "static",
+      "sources": {
+        "files": [
+          "src/core/raft_core.c",
+          "src/core/raft_configuration.c",
+          "src/core/raft_membership.c",
+          "src/core/raft_membership_transition.c",
+          "src/core/raft_peer_set.c",
+          "src/core/raft_log.c",
+          "src/runtime/raft_runtime.c",
+          "src/runtime/raft_apply_runtime.c",
+          "src/wire/raft_wire_codec.c",
+          "$builddir/schema/generated/wire/turboraft_wire_tbe.c"
+        ]
+      },
+      "public": {
+        "deps": ["saltsbase_core"],
+        "includeDirs": ["include"]
+      },
+      "private": {
+        "deps": ["cmeta_cstl", "saltsutils_databind"],
+        "includeDirs": ["src/core", "$builddir/schema/generated/wire"]
+      },
+      "variants": [
+        {
+          "when": {
+            "native": true,
+            "driver": ["llvm-mingw", "gcc", "clang"]
+          },
+          "preTasks": [
+            {
+              "name": "wire_schema",
+              "tool": "salts-idlc",
+              "inputs": [
+                "$root/schema/turboraft_wire.schema",
+                "${envPath:SALTS_UTILS_ROOT}/bin/salts-idlc${host:exe}"
+              ],
+              "outputs": [
+                "$builddir/schema/generated/wire/turboraft_wire_tbe.h",
+                "$builddir/schema/generated/wire/turboraft_wire_tbe.c"
+              ],
+              "args": [
+                "$root/schema/turboraft_wire.schema",
+                "--lang",
+                "c",
+                "--binary-codec",
+                "--output",
+                "$builddir/schema/generated/wire/turboraft_wire_tbe.h",
+                "--source-output",
+                "$builddir/schema/generated/wire/turboraft_wire_tbe.c"
+              ]
+            }
+          ]
+        },
+        {
+          "when": {
+            "native": true,
+            "driver": "msvc"
+          },
+          "preTasks": [
+            {
+              "name": "wire_schema",
+              "tool": "msvc-salts-idlc",
+              "inputs": [
+                "$root/schema/turboraft_wire.schema",
+                "${envPath:TURBORAFT_MSVC_SALTS_UTILS_ROOT}/bin/salts-idlc${host:exe}"
+              ],
+              "outputs": [
+                "$builddir/schema/generated/wire/turboraft_wire_tbe.h",
+                "$builddir/schema/generated/wire/turboraft_wire_tbe.c"
+              ],
+              "args": [
+                "$root/schema/turboraft_wire.schema",
+                "--lang",
+                "c",
+                "--binary-codec",
+                "--output",
+                "$builddir/schema/generated/wire/turboraft_wire_tbe.h",
+                "--source-output",
+                "$builddir/schema/generated/wire/turboraft_wire_tbe.c"
+              ]
+            }
+          ]
+        },
+        {
+          "when": {
+            "native": false
+          },
+          "preTasks": [
+            {
+              "name": "wire_schema",
+              "tool": "host-salts-idlc",
+              "inputs": [
+                "$root/schema/turboraft_wire.schema",
+                "${envPath:SLATE_HOST_SALTS_UTILS_ROOT}/bin/salts-idlc${host:exe}"
+              ],
+              "outputs": [
+                "$builddir/schema/generated/wire/turboraft_wire_tbe.h",
+                "$builddir/schema/generated/wire/turboraft_wire_tbe.c"
+              ],
+              "args": [
+                "$root/schema/turboraft_wire.schema",
+                "--lang",
+                "c",
+                "--binary-codec",
+                "--output",
+                "$builddir/schema/generated/wire/turboraft_wire_tbe.h",
+                "--source-output",
+                "$builddir/schema/generated/wire/turboraft_wire_tbe.c"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "turboraft_cflow_state_machine": {
+      "kind": "static",
+      "sources": {
+        "files": ["src/integrations/raft_cflow_state_machine.c"]
+      },
+      "public": {
+        "deps": ["turboraft_core", "cmeta_cflow"],
+        "includeDirs": ["include"]
+      }
+    },
+    "turboraft_service": {
+      "kind": "static",
+      "sources": {
+        "files": ["src/service/raft_service.c"]
+      },
+      "public": {
+        "deps": ["turboraft_core"],
+        "includeDirs": ["include"]
+      }
+    },
+    "turboraft_multicore": {
+      "kind": "static",
+      "sources": {
+        "files": ["src/runtime/raft_multicore.c"]
+      },
+      "public": {
+        "deps": ["turboraft_service"],
+        "includeDirs": ["include"]
+      },
+      "private": {
+        "deps": ["saltsbase_core"]
+      }
+    },
+    "turboraft_snapshot_receiver": {
+      "kind": "static",
+      "sources": {
+        "files": ["src/snapshot/raft_snapshot_receiver.c"]
+      },
+      "public": {
+        "deps": ["turboraft_core"],
+        "includeDirs": ["include"]
+      },
+      "private": {
+        "deps": ["saltsbase_core", "saltscnet_crypto"]
+      }
+    },
+    "turboraft_snapshot_sender": {
+      "kind": "static",
+      "sources": {
+        "files": ["src/snapshot/raft_snapshot_sender.c"]
+      },
+      "public": {
+        "deps": ["turboraft_core"],
+        "includeDirs": ["include"]
+      },
+      "private": {
+        "deps": ["saltsbase_core", "saltscnet_crypto"]
+      }
+    },
+    "turboraft_data_stream": {
+      "kind": "static",
+      "sources": {
+        "files": ["src/stream/raft_data_stream.c"]
+      },
+      "public": {
+        "deps": ["turboraft_core"],
+        "includeDirs": ["include"]
+      },
+      "private": {
+        "deps": ["saltsbase_core", "saltscnet_crypto"]
+      }
+    },
+    "turboraft_wal_storage": {
+      "kind": "static",
+      "sources": {
+        "files": ["src/storage/raft_wal_storage.c"]
+      },
+      "public": {
+        "deps": ["turboraft_core"],
+        "includeDirs": ["include"]
+      },
+      "private": {
+        "deps": ["saltsbase_core", "saltscnet_crypto", "turboraft_xxhash"]
+      }
+    },
+    "turboraft_snapshot_coordinator": {
+      "kind": "static",
+      "sources": {
+        "files": ["src/service/raft_snapshot_coordinator.c"]
+      },
+      "public": {
+        "deps": ["turboraft_snapshot_sender"]
+      },
+      "private": {
+        "includeDirs": ["src/service"]
+      },
+      "testOnly": true
+    },
+    "turboraft_snapshot_installer": {
+      "kind": "static",
+      "sources": {
+        "files": ["src/service/raft_snapshot_installer.c"]
+      },
+      "public": {
+        "deps": ["turboraft_wal_storage"]
+      },
+      "private": {
+        "includeDirs": ["src/service"]
+      },
+      "testOnly": true
+    },
+    "turboraft_service_wal_reload": {
+      "kind": "static",
+      "sources": {
+        "files": ["src/service/raft_service_wal_reload.c"]
+      },
+      "public": {
+        "deps": ["turboraft_service", "turboraft_wal_storage"]
+      },
+      "private": {
+        "includeDirs": ["src/service"]
+      },
+      "testOnly": true
+    },
+    "turboraft_cnet": {
+      "kind": "static",
+      "sources": {
+        "files": [
+          "src/transport/raft_cnet_peer.c",
+          "src/transport/raft_group_queue.c",
+          "src/transport/raft_transport.c",
+          "src/transport/raft_peer_handshake.c"
+        ]
+      },
+      "public": {
+        "deps": ["turboraft_core", "saltscnet_cnet"],
+        "includeDirs": ["include"]
+      },
+      "private": {
+        "deps": ["cmeta_cstl", "cmeta_cmeta"]
+      }
+    },
+    "turboraft_snapshot_peer": {
+      "kind": "static",
+      "sources": {
+        "files": ["src/service/raft_snapshot_peer.c"]
+      },
+      "public": {
+        "deps": ["turboraft_cnet", "turboraft_snapshot_coordinator"]
+      },
+      "private": {
+        "includeDirs": ["src/service"]
+      },
+      "testOnly": true
+    },
+    "turboraft_snapshot_manager": {
+      "kind": "static",
+      "sources": {
+        "files": [
+          "src/service/raft_snapshot_manager.c",
+          "src/service/raft_snapshot_peer.c",
+          "src/service/raft_snapshot_coordinator.c"
+        ]
+      },
+      "public": {
+        "deps": ["turboraft_cnet", "turboraft_snapshot_sender"],
+        "includeDirs": ["include"]
+      },
+      "private": {
+        "includeDirs": ["src/service"]
+      }
+    },
+    "turboraft_node_config": {
+      "kind": "static",
+      "sources": {
+        "files": ["src/runtime/raft_node_config.c"]
+      },
+      "public": {
+        "deps": ["turboraft_multicore", "saltsutils_databind"],
+        "includeDirs": ["include"]
+      },
+      "private": {
+        "includeDirs": ["$builddir/raft/generated"]
+      },
+      "preTasks": [
+        {
+          "name": "node_schema",
+          "tool": "cmake",
+          "inputs": [
+            "$root/schema/turboraft_node.schema",
+            "$moduledir/src/runtime/node_schema.h.in",
+            "$root/cmake/EmbedNodeSchema.cmake"
+          ],
+          "outputs": ["$builddir/raft/generated/node_schema.h"],
+          "args": [
+            "-DNODE_SCHEMA=$root/schema/turboraft_node.schema",
+            "-DNODE_TEMPLATE=$moduledir/src/runtime/node_schema.h.in",
+            "-DNODE_HEADER=$builddir/raft/generated/node_schema.h",
+            "-P",
+            "$root/cmake/EmbedNodeSchema.cmake"
+          ]
+        }
+      ]
+    },
+    "turboraft_control_plane": {
+      "kind": "static",
+      "sources": {
+        "files": [
+          "src/control/raft_control_audit.c",
+          "src/control/raft_control_plane.c",
+          "$builddir/schema/generated/control/turboraft_control.c"
+        ]
+      },
+      "public": {
+        "deps": ["turboraft_service", "chttp_app"],
+        "includeDirs": ["include"]
+      },
+      "private": {
+        "includeDirs": ["$builddir/schema/generated/control"],
+        "deps": ["saltsutils_databind"]
+      },
+      "variants": [
+        {
+          "when": {
+            "native": true,
+            "driver": ["llvm-mingw", "gcc", "clang"]
+          },
+          "preTasks": [
+            {
+              "name": "control_schema",
+              "tool": "salts-idlc",
+              "inputs": [
+                "$root/schema/turboraft_control.schema",
+                "${envPath:SALTS_UTILS_ROOT}/bin/salts-idlc${host:exe}"
+              ],
+              "outputs": [
+                "$builddir/schema/generated/control/turboraft_control.h",
+                "$builddir/schema/generated/control/turboraft_control.c"
+              ],
+              "args": [
+                "$root/schema/turboraft_control.schema",
+                "--lang",
+                "c",
+                "--output",
+                "$builddir/schema/generated/control/turboraft_control.h",
+                "--source-output",
+                "$builddir/schema/generated/control/turboraft_control.c"
+              ]
+            }
+          ]
+        },
+        {
+          "when": {
+            "native": true,
+            "driver": "msvc"
+          },
+          "preTasks": [
+            {
+              "name": "control_schema",
+              "tool": "msvc-salts-idlc",
+              "inputs": [
+                "$root/schema/turboraft_control.schema",
+                "${envPath:TURBORAFT_MSVC_SALTS_UTILS_ROOT}/bin/salts-idlc${host:exe}"
+              ],
+              "outputs": [
+                "$builddir/schema/generated/control/turboraft_control.h",
+                "$builddir/schema/generated/control/turboraft_control.c"
+              ],
+              "args": [
+                "$root/schema/turboraft_control.schema",
+                "--lang",
+                "c",
+                "--output",
+                "$builddir/schema/generated/control/turboraft_control.h",
+                "--source-output",
+                "$builddir/schema/generated/control/turboraft_control.c"
+              ]
+            }
+          ]
+        },
+        {
+          "when": {
+            "native": false
+          },
+          "preTasks": [
+            {
+              "name": "control_schema",
+              "tool": "host-salts-idlc",
+              "inputs": [
+                "$root/schema/turboraft_control.schema",
+                "${envPath:SLATE_HOST_SALTS_UTILS_ROOT}/bin/salts-idlc${host:exe}"
+              ],
+              "outputs": [
+                "$builddir/schema/generated/control/turboraft_control.h",
+                "$builddir/schema/generated/control/turboraft_control.c"
+              ],
+              "args": [
+                "$root/schema/turboraft_control.schema",
+                "--lang",
+                "c",
+                "--output",
+                "$builddir/schema/generated/control/turboraft_control.h",
+                "--source-output",
+                "$builddir/schema/generated/control/turboraft_control.c"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "turboraft_text_syntax": {
+      "kind": "static",
+      "sources": {
+        "files": [
+          "src/text_syntax/text_syntax.c",
+          "src/text_syntax/text_query_executor.c",
+          "src/text_syntax/text_replay_executor.c",
+          "$builddir/raft/turboraft_text_query_lexer_gen.c",
+          "$builddir/raft/turboraft_text_query_grammar_gen.c",
+          "$builddir/raft/turboraft_text_protocol_debug_lexer_gen.c",
+          "$builddir/raft/turboraft_text_protocol_debug_grammar_gen.c",
+          "$builddir/raft/turboraft_text_replay_lexer_gen.c",
+          "$builddir/raft/turboraft_text_replay_grammar_gen.c"
+        ]
+      },
+      "public": {
+        "deps": ["saltsbase_core"],
+        "includeDirs": ["include"]
+      },
+      "private": {
+        "includeDirs": ["src/text_syntax", "$builddir/raft"]
+      },
+      "preTasks": [
+        {
+          "name": "query_grammar_input",
+          "builtin": "copy",
+          "inputs": ["$moduledir/src/text_syntax/query_grammar.y"],
+          "outputs": ["$builddir/raft/turboraft_text_query_grammar_gen.y"]
+        },
+        {
+          "name": "query_grammar",
+          "tool": "lemon",
+          "inputs": [
+            "$builddir/raft/turboraft_text_query_grammar_gen.y",
+            "${envPath:LEMON_ROOT}/share/lemon/lempar.c",
+            "${envPath:LEMON_ROOT}/bin/lemon${host:exe}"
+          ],
+          "outputs": [
+            "$builddir/raft/turboraft_text_query_grammar_gen.c",
+            "$builddir/raft/turboraft_text_query_grammar_gen.h"
+          ],
+          "args": [
+            "-T${envPath:LEMON_ROOT}/share/lemon/lempar.c",
+            "$builddir/raft/turboraft_text_query_grammar_gen.y"
+          ]
+        },
+        {
+          "name": "query_lexer",
+          "tool": "re2c",
+          "inputs": [
+            "$moduledir/src/text_syntax/query_lexer.re",
+            "$builddir/raft/turboraft_text_query_grammar_gen.h",
+            "${envPath:TURBORAFT_RE2C_ROOT}/bin/re2c${host:exe}"
+          ],
+          "outputs": ["$builddir/raft/turboraft_text_query_lexer_gen.c"],
+          "args": [
+            "-o",
+            "$builddir/raft/turboraft_text_query_lexer_gen.c",
+            "$moduledir/src/text_syntax/query_lexer.re"
+          ]
+        },
+        {
+          "name": "protocol_debug_grammar_input",
+          "builtin": "copy",
+          "inputs": ["$moduledir/src/text_syntax/protocol_debug_grammar.y"],
+          "outputs": ["$builddir/raft/turboraft_text_protocol_debug_grammar_gen.y"]
+        },
+        {
+          "name": "protocol_debug_grammar",
+          "tool": "lemon",
+          "inputs": [
+            "$builddir/raft/turboraft_text_protocol_debug_grammar_gen.y",
+            "${envPath:LEMON_ROOT}/share/lemon/lempar.c",
+            "${envPath:LEMON_ROOT}/bin/lemon${host:exe}"
+          ],
+          "outputs": [
+            "$builddir/raft/turboraft_text_protocol_debug_grammar_gen.c",
+            "$builddir/raft/turboraft_text_protocol_debug_grammar_gen.h"
+          ],
+          "args": [
+            "-T${envPath:LEMON_ROOT}/share/lemon/lempar.c",
+            "$builddir/raft/turboraft_text_protocol_debug_grammar_gen.y"
+          ]
+        },
+        {
+          "name": "protocol_debug_lexer",
+          "tool": "re2c",
+          "inputs": [
+            "$moduledir/src/text_syntax/protocol_debug_lexer.re",
+            "$builddir/raft/turboraft_text_protocol_debug_grammar_gen.h",
+            "${envPath:TURBORAFT_RE2C_ROOT}/bin/re2c${host:exe}"
+          ],
+          "outputs": ["$builddir/raft/turboraft_text_protocol_debug_lexer_gen.c"],
+          "args": [
+            "-o",
+            "$builddir/raft/turboraft_text_protocol_debug_lexer_gen.c",
+            "$moduledir/src/text_syntax/protocol_debug_lexer.re"
+          ]
+        },
+        {
+          "name": "replay_grammar_input",
+          "builtin": "copy",
+          "inputs": ["$moduledir/src/text_syntax/replay_grammar.y"],
+          "outputs": ["$builddir/raft/turboraft_text_replay_grammar_gen.y"]
+        },
+        {
+          "name": "replay_grammar",
+          "tool": "lemon",
+          "inputs": [
+            "$builddir/raft/turboraft_text_replay_grammar_gen.y",
+            "${envPath:LEMON_ROOT}/share/lemon/lempar.c",
+            "${envPath:LEMON_ROOT}/bin/lemon${host:exe}"
+          ],
+          "outputs": [
+            "$builddir/raft/turboraft_text_replay_grammar_gen.c",
+            "$builddir/raft/turboraft_text_replay_grammar_gen.h"
+          ],
+          "args": [
+            "-T${envPath:LEMON_ROOT}/share/lemon/lempar.c",
+            "$builddir/raft/turboraft_text_replay_grammar_gen.y"
+          ]
+        },
+        {
+          "name": "replay_lexer",
+          "tool": "re2c",
+          "inputs": [
+            "$moduledir/src/text_syntax/replay_lexer.re",
+            "$builddir/raft/turboraft_text_replay_grammar_gen.h",
+            "${envPath:TURBORAFT_RE2C_ROOT}/bin/re2c${host:exe}"
+          ],
+          "outputs": ["$builddir/raft/turboraft_text_replay_lexer_gen.c"],
+          "args": [
+            "-o",
+            "$builddir/raft/turboraft_text_replay_lexer_gen.c",
+            "$moduledir/src/text_syntax/replay_lexer.re"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "when": {
+            "driver": "msvc"
+          },
+          "private": {
+            "flags": ["/wd4189"]
+          }
+        }
+      ]
+    },
+    "turboraft_text_query_service": {
+      "kind": "static",
+      "sources": {
+        "files": ["src/text_syntax/text_query_service.c"]
+      },
+      "public": {
+        "deps": ["turboraft_text_syntax", "turboraft_service"],
+        "includeDirs": ["include"]
+      }
+    },
+    "turboraft_text_protocol_debug": {
+      "kind": "static",
+      "sources": {
+        "files": ["src/text_syntax/text_protocol_executor.c"]
+      },
+      "public": {
+        "deps": ["turboraft_text_syntax", "turboraft_core"],
+        "includeDirs": ["include"]
+      }
+    },
+    "turboraft_replay_driver": {
+      "kind": "static",
+      "sources": {
+        "files": ["src/text_syntax/text_replay_core_driver.c"]
+      },
+      "public": {
+        "deps": ["turboraft_core"],
+        "includeDirs": ["include"]
+      }
+    },
+    "turboraft_headers": {
+      "kind": "header_only",
+      "install": {
+        "headers": [
+          {
+            "from": "include/turboraft",
+            "to": "include/turboraft"
+          }
+        ],
+        "assets": [
+          {
+            "from": "$root/schema/turboraft_node.schema",
+            "to": "share/turboraft/schema"
+          },
+          {
+            "from": "$root/docs/PUBLIC_CALLBACK_CONTRACTS.json",
+            "to": "share/turboraft/abi"
+          }
+        ]
+      }
+    }
+  }
+}

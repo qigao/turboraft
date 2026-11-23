@@ -1,0 +1,11 @@
+function(turboraft_embed_node_schema NODE_SCHEMA NODE_TEMPLATE NODE_HEADER)
+        file(READ "${NODE_SCHEMA}" TURBORAFT_NODE_SCHEMA_TEXT)
+        string(REPLACE "\\" "\\\\" TURBORAFT_NODE_SCHEMA_TEXT "${TURBORAFT_NODE_SCHEMA_TEXT}")
+        string(REPLACE "\"" "\\\"" TURBORAFT_NODE_SCHEMA_TEXT "${TURBORAFT_NODE_SCHEMA_TEXT}")
+        string(REPLACE "\n" "\\n\"\n\"" TURBORAFT_NODE_SCHEMA_TEXT "${TURBORAFT_NODE_SCHEMA_TEXT}")
+        configure_file("${NODE_TEMPLATE}" "${NODE_HEADER}" @ONLY)
+endfunction()
+
+if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
+        turboraft_embed_node_schema("${NODE_SCHEMA}" "${NODE_TEMPLATE}" "${NODE_HEADER}")
+endif()

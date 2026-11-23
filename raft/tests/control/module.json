@@ -1,0 +1,19 @@
+{
+  "targets": {
+    "turboraft_control_plane_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_control_plane.c"]
+      },
+      "private": {
+        "deps": ["turboraft_control_plane", "chttp_client", "saltsbase_json", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.control_plane"
+      }
+    }
+  }
+}

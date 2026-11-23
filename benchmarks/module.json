@@ -1,0 +1,76 @@
+{
+  "include": [
+    "storage_ops/module.json",
+    "read_index/module.json",
+    "proposal_path/module.json",
+    "snapshot_catchup/module.json"
+  ],
+  "targets": {
+    "turboraft_benchmarks": {
+      "kind": "executable",
+      "sources": {
+        "files": ["benchmark_turboraft.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "turboraft_wal_storage", "saltsbase_tinytest"],
+        "defines": {
+          "TURBORAFT_BENCHMARK_WAL": "1"
+        }
+      },
+      "when": {
+        "config": "benchmark",
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.benchmark.baselines",
+        "labels": ["benchmark"],
+        "timeout": 120
+      }
+    },
+    "turboraft_proposal_path_benchmark": {
+      "kind": "executable",
+      "sources": {
+        "files": ["benchmark_proposal_path.c"]
+      },
+      "private": {
+        "defines": {
+          "_POSIX_C_SOURCE": "200809L"
+        },
+        "deps": ["turboraft_service", "turboraft_wal_storage"]
+      },
+      "when": {
+        "config": "benchmark",
+        "native": true,
+        "os": "linux"
+      }
+    },
+    "turboraft_multicore_benchmark": {
+      "kind": "executable",
+      "sources": {
+        "files": ["benchmark_multicore.c"]
+      },
+      "private": {
+        "deps": ["turboraft_multicore", "saltsbase_tinytest"]
+      },
+      "variants": [
+        {
+          "when": {
+            "os": "windows"
+          },
+          "private": {
+            "libs": ["psapi"]
+          }
+        }
+      ],
+      "when": {
+        "config": "benchmark",
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.benchmark.multicore",
+        "labels": ["benchmark"],
+        "timeout": 60
+      }
+    }
+  }
+}

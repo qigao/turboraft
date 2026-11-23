@@ -1,0 +1,116 @@
+{
+  "targets": {
+    "turboraft_orm_sqlite_crash_node": {
+      "kind": "executable",
+      "sources": {
+        "files": ["raft_orm_sqlite_crash_node.c"]
+      },
+      "private": {
+        "deps": ["turbodb_orm"]
+      },
+      "when": {
+        "native": true
+      },
+      "testOnly": true,
+      "variants": [
+        {
+          "when": {
+            "os": "windows"
+          },
+          "runtimeDeps": ["turboraft_sqlite_runtime"]
+        }
+      ]
+    },
+    "turboraft_orm_sqlite_crash_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_orm_sqlite_crash.c"]
+      },
+      "private": {
+        "deps": ["saltsbase_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "runtimeDeps": ["turboraft_orm_sqlite_crash_node"],
+      "testOnly": true
+    },
+    "turboraft_multiprocess_node": {
+      "kind": "executable",
+      "sources": {
+        "files": ["raft_multiprocess_node.c"]
+      },
+      "private": {
+        "deps": ["turboraft_service", "turboraft_wal_storage"]
+      },
+      "when": {
+        "native": true
+      },
+      "testOnly": true
+    },
+    "turboraft_multiprocess_chaos_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_multiprocess_chaos.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.multiprocess_chaos",
+        "timeout": 600,
+        "labels": ["chaos", "multiprocess"],
+        "tool": "cmake-env",
+        "args": [
+          "TURBORAFT_CHAOS_NODE=$builddir/bin/turboraft_multiprocess_node${host:exe}",
+          "--",
+          "$target"
+        ]
+      },
+      "runtimeDeps": ["turboraft_multiprocess_node"]
+    },
+    "turboraft_orm_sqlite_crash_tests_windows": {
+      "kind": "header_only",
+      "when": {
+        "os": "windows",
+        "native": true
+      },
+      "runtimeDeps": ["turboraft_orm_sqlite_crash_tests", "turboraft_orm_sqlite_crash_node"],
+      "test": {
+        "name": "turboraft.orm_sqlite_crash",
+        "timeout": 60,
+        "labels": ["crash", "orm", "sqlite"],
+        "tool": "cmake-env",
+        "args": [
+          "TURBORAFT_ORM_SQLITE_CRASH_NODE=$builddir/bin/turboraft_orm_sqlite_crash_node${host:exe}",
+          "ORM_SQLITE_PLUGIN=$builddir/bin/turbodb_driver_sqlite.dll",
+          "--",
+          "${artifact:turboraft_orm_sqlite_crash_tests}"
+        ]
+      }
+    },
+    "turboraft_orm_sqlite_crash_tests_posix": {
+      "kind": "header_only",
+      "when": {
+        "os": ["linux", "macos"],
+        "native": true
+      },
+      "runtimeDeps": ["turboraft_orm_sqlite_crash_tests", "turboraft_orm_sqlite_crash_node"],
+      "test": {
+        "name": "turboraft.orm_sqlite_crash",
+        "timeout": 60,
+        "labels": ["crash", "orm", "sqlite"],
+        "tool": "cmake-env",
+        "args": [
+          "TURBORAFT_ORM_SQLITE_CRASH_NODE=$builddir/bin/turboraft_orm_sqlite_crash_node${host:exe}",
+          "ORM_SQLITE_PLUGIN=${envPath:TURBODB_ROOT}/lib/turbodb/drivers/turbodb_driver_sqlite.so",
+          "--",
+          "${artifact:turboraft_orm_sqlite_crash_tests}"
+        ]
+      }
+    }
+  }
+}

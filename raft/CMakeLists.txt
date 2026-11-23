@@ -155,16 +155,17 @@ target_include_directories(
 )
 target_link_libraries(turboraft_snapshot_manager PUBLIC TurboRaft::CNet TurboRaft::SnapshotSender)
 
-file(READ "${PROJECT_SOURCE_DIR}/schema/turboraft_node.schema" TURBORAFT_NODE_SCHEMA_TEXT)
+include("${PROJECT_SOURCE_DIR}/cmake/EmbedNodeSchema.cmake")
 set_property(
         DIRECTORY
         APPEND
         PROPERTY CMAKE_CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/schema/turboraft_node.schema"
 )
-string(REPLACE "\\" "\\\\" TURBORAFT_NODE_SCHEMA_TEXT "${TURBORAFT_NODE_SCHEMA_TEXT}")
-string(REPLACE "\"" "\\\"" TURBORAFT_NODE_SCHEMA_TEXT "${TURBORAFT_NODE_SCHEMA_TEXT}")
-string(REPLACE "\n" "\\n\"\n\"" TURBORAFT_NODE_SCHEMA_TEXT "${TURBORAFT_NODE_SCHEMA_TEXT}")
-configure_file(src/runtime/node_schema.h.in generated/node_schema.h @ONLY)
+turboraft_embed_node_schema(
+        "${PROJECT_SOURCE_DIR}/schema/turboraft_node.schema"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/node_schema.h.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/generated/node_schema.h"
+)
 add_library(turboraft_node_config STATIC src/runtime/raft_node_config.c)
 add_library(TurboRaft::NodeConfig ALIAS turboraft_node_config)
 set_target_properties(
@@ -374,11 +375,11 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/TurboRaftConfig.cmake"
 )
 
 if(BUILD_BENCHMARKS)
-        add_subdirectory(benchmarks)
+        add_subdirectory(../benchmarks benchmarks)
 endif()
 
 if(BUILD_EXAMPLES)
-        add_subdirectory(examples)
+        add_subdirectory(../examples examples)
 endif()
 
 cmake_config_directory_targets(FOLDER "libraries")

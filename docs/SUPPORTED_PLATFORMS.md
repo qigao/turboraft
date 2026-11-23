@@ -44,7 +44,8 @@ Missing release inputs, unavailable assets or digest mismatches fail instead of
 selecting another dependency source.
 
 Target libraries and host tools are distinct inputs. re2c and Lemon come from
-the selected vcpkg-cache host packages via `RE2C_ROOT` and `LEMON_ROOT`; Lemon
+the selected vcpkg-cache host packages via `TURBORAFT_RE2C_ROOT` and `LEMON_ROOT`.
+CMake CI also accepts `RE2C_ROOT`. Lemon
 uses its paired `lempar.c`. The installed SaltsUtils SDK supplies `salts-idlc`.
 The [wire schema](../schema/turboraft_wire.schema) generates a C
 binding in the build tree. See the

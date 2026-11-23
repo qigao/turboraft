@@ -1,0 +1,3 @@
+{
+  "include": ["core/module.json", "control/module.json", "chaos/module.json"]
+}

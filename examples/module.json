@@ -1,0 +1,22 @@
+{
+  "targets": {
+    "turboraft_dsl_embed_demo": {
+      "kind": "executable",
+      "sources": {
+        "files": ["dsl_embed_demo.c"]
+      },
+      "private": {
+        "deps": ["turboraft_text_syntax", "turboraft_replay_driver"]
+      }
+    },
+    "turboraft_multicore_node": {
+      "kind": "executable",
+      "sources": {
+        "files": ["multicore_node.c"]
+      },
+      "private": {
+        "deps": ["turboraft_node_config", "turboraft_wal_storage"]
+      }
+    }
+  }
+}

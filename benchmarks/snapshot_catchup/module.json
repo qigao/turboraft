@@ -1,0 +1,25 @@
+{
+  "targets": {
+    "turboraft_snapshot_catchup_benchmark": {
+      "kind": "executable",
+      "sources": {
+        "files": ["benchmark_snapshot_catchup.c"]
+      },
+      "private": {
+        "defines": {
+          "_POSIX_C_SOURCE": "200809L"
+        },
+        "deps": ["turboraft_core", "turboraft_snapshot_sender", "turboraft_snapshot_receiver"]
+      },
+      "when": {
+        "config": "benchmark",
+        "native": true,
+        "os": "linux"
+      },
+      "test": {
+        "name": "turboraft.benchmark_snapshot_catchup",
+        "labels": ["benchmark"]
+      }
+    }
+  }
+}

@@ -105,7 +105,8 @@ ctest --preset native-release-user
 ```
 
 The selected `.env` supplies `VCPKG_INSTALLED_DIR`, `VCPKG_TARGET_TRIPLET`,
-`RE2C_ROOT`, `LEMON_ROOT`, and the explicit host `QIGAO_HOST_RID`. User presets expose the
+`TURBORAFT_RE2C_ROOT`, `LEMON_ROOT`, and the explicit host `QIGAO_HOST_RID`.
+CMake CI can also supply re2c through `RE2C_ROOT`. User presets expose the
 selected target prefix through `CMAKE_PREFIX_PATH`; TurboRaft configure does
 not run vcpkg or use its toolchain to search other installations. Installation
 directories include release, triplet/host and digest, preserving older SDKs.
@@ -192,6 +193,48 @@ cmake --preset native-release-user
 cmake --build --preset native-release-user
 ctest --preset native-release-user --output-on-failure
 ```
+
+#### Build with Slate
+
+Use Slate 0.1.14 or later, Ninja, and CMake for the host schema and test helpers.
+Restore the SDKs and host tools described
+above and point the root variables in [.env.example](.env.example) at those
+installations. Slate reads the declared values directly from `.env` or the
+process environment. A process value takes precedence. Set
+`TURBORAFT_RE2C_ROOT` to the root returned by the re2c package restore.
+Use SDKs and a vcpkg tree that match the selected compiler and architecture.
+The vcpkg provider also needs `pkgconf` on `PATH`.
+
+```sh
+slate doctor --preset release
+slate build --preset release
+slate run --preset release --target turboraft_dsl_embed_demo
+slate test --preset tests --list
+slate test --preset tests
+slate test --preset benchmarks --label benchmark
+slate install --preset release --prefix build/slate-stage
+```
+
+The [Slate project](slate.json) opens in the Slate VS Code extension. Select
+`debug` for a debug build or `debug-tests` to include tests in its tree.
+On Windows, `debug-msvc`, `release-msvc`, `tests-msvc`, and
+`debug-tests-msvc` select MSVC through `VSDEVCMD_BAT`. Set the corresponding
+`TURBORAFT_MSVC_*` roots in your `.env` using [.env.example](.env.example). Restore the
+`x64-windows` cache for these presets and set
+`TURBORAFT_MSVC_VCPKG_INSTALLED_DIR` to the returned root containing that
+triplet. The debug presets emit symbols with optimizations disabled and use
+the release CRT and dependencies to match the published MSVC SDKs. The test
+presets also need the TurboDB SDK built with the selected Salts versions.
+
+For cross builds, set `SLATE_HOST_SALTS_BASE_ROOT` and `SLATE_HOST_SALTS_UTILS_ROOT` for
+the build machine's `salts-idlc`. Keep the main SDK roots set to the target.
+Android also needs `ANDROID_NDK_TOOLCHAIN_DIR`.
+
+The [build graph](raft/module.json) regenerates the schema and parser outputs
+in the selected build directory. Benchmarks that read Linux process counters
+are selected only on Linux. Slate installs its build artifacts, public headers,
+node schema, and ABI contract. Use the CMake install workflow for the
+published SDK's `find_package(TurboRaft)` exports.
 
 Installed public targets include:
 

@@ -1,0 +1,1001 @@
+{
+  "targets": {
+    "turboraft_core_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_core.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.core"
+      }
+    },
+    "turboraft_operation_status_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_operation_status.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.operation_status"
+      }
+    },
+    "turboraft_control_operation_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_control_operation.c", "../../src/control/raft_control_operation.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "cmeta_cmeta", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/control"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.control_operation"
+      }
+    },
+    "turboraft_control_audit_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_control_audit.c", "../../src/control/raft_control_audit.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.control_audit"
+      }
+    },
+    "turboraft_check_quorum_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_check_quorum.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.check_quorum"
+      }
+    },
+    "turboraft_cluster_simulation_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_cluster_simulation.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.cluster_simulation"
+      }
+    },
+    "turboraft_log_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_log.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "cmeta_cstl", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/core"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.log"
+      }
+    },
+    "turboraft_replication_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_replication.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.replication"
+      }
+    },
+    "turboraft_leadership_transfer_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_leadership_transfer.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.leadership_transfer"
+      }
+    },
+    "turboraft_read_index_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_read_index.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.read_index"
+      }
+    },
+    "turboraft_learner_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_learner.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.learner"
+      }
+    },
+    "turboraft_configuration_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_configuration.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/core"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.configuration"
+      }
+    },
+    "turboraft_configuration_wire_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_configuration_wire.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/core"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.configuration_wire"
+      }
+    },
+    "turboraft_membership_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_membership.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/core"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.membership"
+      }
+    },
+    "turboraft_membership_transition_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_membership_transition.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/core"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.membership_transition"
+      }
+    },
+    "turboraft_configuration_log_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_configuration_log.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "cmeta_cstl", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/core"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.configuration_log"
+      }
+    },
+    "turboraft_peer_set_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_peer_set.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/core"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.peer_set"
+      }
+    },
+    "turboraft_joint_consensus_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_joint_consensus.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.joint_consensus"
+      }
+    },
+    "turboraft_joint_recovery_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_joint_recovery.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/core"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.joint_recovery"
+      }
+    },
+    "turboraft_recovery_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_recovery.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.recovery"
+      }
+    },
+    "turboraft_apply_ack_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_apply_ack.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.apply_ack"
+      }
+    },
+    "turboraft_runtime_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_runtime.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "turboraft_data_stream", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.runtime"
+      }
+    },
+    "turboraft_apply_runtime_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_apply_runtime.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.apply_runtime"
+      }
+    },
+    "turboraft_cflow_state_machine_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_cflow_state_machine.c"]
+      },
+      "private": {
+        "deps": ["turboraft_cflow_state_machine", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.cflow_state_machine"
+      }
+    },
+    "turboraft_cflow_failure_matrix_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_cflow_failure_matrix.c"]
+      },
+      "private": {
+        "deps": ["turboraft_cflow_state_machine", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.cflow_failure_matrix"
+      }
+    },
+    "turboraft_cflow_payload_ownership_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_cflow_payload_ownership.c"]
+      },
+      "private": {
+        "deps": ["turboraft_cflow_state_machine", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.cflow_payload_ownership"
+      }
+    },
+    "turboraft_cflow_snapshot_replay_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_cflow_snapshot_replay.c"]
+      },
+      "private": {
+        "deps": ["turboraft_cflow_state_machine", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.cflow_snapshot_replay"
+      }
+    },
+    "turboraft_cflow_orm_recovery_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_cflow_orm_recovery.c"]
+      },
+      "private": {
+        "deps": ["turboraft_cflow_state_machine", "turbodb_orm", "saltsbase_coroutine", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "variants": [
+        {
+          "when": {
+            "os": "windows"
+          },
+          "runtimeDeps": ["turboraft_sqlite_runtime"]
+        }
+      ],
+      "testOnly": true
+    },
+    "turboraft_service_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_service.c"]
+      },
+      "private": {
+        "deps": ["turboraft_service", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/service"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.service"
+      }
+    },
+    "turboraft_service_diagnostics_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_service_diagnostics.c"]
+      },
+      "private": {
+        "deps": ["turboraft_service", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.service_diagnostics"
+      }
+    },
+    "turboraft_snapshot_group_isolation_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_snapshot_group_isolation.c"]
+      },
+      "private": {
+        "deps": [
+          "turboraft_cnet",
+          "turboraft_snapshot_sender",
+          "turboraft_snapshot_receiver",
+          "saltsbase_tinytest"
+        ],
+        "includeDirs": ["../../src/transport"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.snapshot_group_isolation"
+      }
+    },
+    "turboraft_proposal_batch_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_proposal_batch.c"]
+      },
+      "private": {
+        "deps": ["turboraft_service", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.proposal_batch"
+      }
+    },
+    "turboraft_snapshot_policy_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_snapshot_policy.c"]
+      },
+      "private": {
+        "deps": ["turboraft_service", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.snapshot_policy"
+      }
+    },
+    "turboraft_compaction_replication_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_compaction_replication.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.compaction_replication"
+      }
+    },
+    "turboraft_snapshot_installer_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_snapshot_installer.c"]
+      },
+      "private": {
+        "deps": ["turboraft_snapshot_installer", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/service"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.snapshot_installer"
+      }
+    },
+    "turboraft_service_wal_reload_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_service_wal_reload.c"]
+      },
+      "private": {
+        "deps": ["turboraft_service_wal_reload", "turboraft_snapshot_installer", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/service"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.service_wal_reload"
+      }
+    },
+    "turboraft_wire_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_wire_codec.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.wire"
+      }
+    },
+    "turboraft_data_stream_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_data_stream.c"]
+      },
+      "private": {
+        "deps": ["turboraft_data_stream", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.data_stream"
+      }
+    },
+    "turboraft_wal_storage_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_wal_storage.c"]
+      },
+      "private": {
+        "deps": ["turboraft_wal_storage", "saltsbase_tinytest", "turboraft_xxhash"],
+        "includeDirs": ["../../src/storage"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.wal_storage"
+      }
+    },
+    "turboraft_wal_io_fault_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_wal_io_fault.c"]
+      },
+      "private": {
+        "deps": ["turboraft_wal_storage"],
+        "includeDirs": ["../../src/storage"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.wal_io_fault"
+      }
+    },
+    "turboraft_service_wal_fault_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_service_wal_fault.c"]
+      },
+      "private": {
+        "deps": ["turboraft_service", "turboraft_wal_storage"],
+        "includeDirs": ["../../src/storage"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.service_wal_fault",
+        "labels": ["durability", "service", "storage"]
+      }
+    },
+    "turboraft_wal_publish_fault_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_wal_publish_fault.c"]
+      },
+      "private": {
+        "deps": ["turboraft_wal_storage"],
+        "includeDirs": ["../../src/storage"]
+      },
+      "when": {
+        "native": true,
+        "os": "linux"
+      },
+      "testOnly": true
+    },
+    "wal_snapshot_staging_fsync_fault_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "os": "linux"
+      },
+      "runtimeDeps": ["turboraft_wal_publish_fault_tests"],
+      "test": {
+        "name": "turboraft.wal_snapshot_staging_fsync_fault",
+        "args": ["staging-fsync"],
+        "program": "${artifact:turboraft_wal_publish_fault_tests}"
+      }
+    },
+    "wal_snapshot_directory_fsync_fault_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "os": "linux"
+      },
+      "runtimeDeps": ["turboraft_wal_publish_fault_tests"],
+      "test": {
+        "name": "turboraft.wal_snapshot_directory_fsync_fault",
+        "args": ["directory-fsync"],
+        "program": "${artifact:turboraft_wal_publish_fault_tests}"
+      }
+    },
+    "wal_manifest_staging_fsync_fault_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "os": "linux"
+      },
+      "runtimeDeps": ["turboraft_wal_publish_fault_tests"],
+      "test": {
+        "name": "turboraft.wal_manifest_staging_fsync_fault",
+        "args": ["manifest-staging-fsync"],
+        "program": "${artifact:turboraft_wal_publish_fault_tests}"
+      }
+    },
+    "wal_manifest_directory_fsync_fault_case": {
+      "kind": "header_only",
+      "when": {
+        "native": true,
+        "os": "linux"
+      },
+      "runtimeDeps": ["turboraft_wal_publish_fault_tests"],
+      "test": {
+        "name": "turboraft.wal_manifest_directory_fsync_fault",
+        "args": ["manifest-directory-fsync"],
+        "program": "${artifact:turboraft_wal_publish_fault_tests}"
+      }
+    },
+    "turboraft_wire_fuzz_corpus_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_wire_fuzz_corpus.c", "../fuzz/raft_wire_fuzz.c"]
+      },
+      "private": {
+        "deps": ["turboraft_core", "saltsbase_tinytest"],
+        "includeDirs": ["../fuzz"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.wire_fuzz_corpus"
+      }
+    },
+    "turboraft_snapshot_receiver_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_snapshot_receiver.c"]
+      },
+      "private": {
+        "deps": ["turboraft_snapshot_receiver", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.snapshot_receiver"
+      }
+    },
+    "turboraft_snapshot_sender_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_snapshot_sender.c"]
+      },
+      "private": {
+        "deps": ["turboraft_snapshot_sender", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.snapshot_sender"
+      }
+    },
+    "turboraft_snapshot_coordinator_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_snapshot_coordinator.c"]
+      },
+      "private": {
+        "deps": ["turboraft_snapshot_coordinator", "turboraft_snapshot_receiver", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/service"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.snapshot_coordinator"
+      }
+    },
+    "turboraft_group_queue_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_group_queue.c"]
+      },
+      "private": {
+        "deps": ["turboraft_cnet", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/transport"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.group_queue"
+      }
+    },
+    "turboraft_multigroup_wire_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_multigroup_wire.c"]
+      },
+      "private": {
+        "deps": ["turboraft_cnet", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.multigroup_wire"
+      }
+    },
+    "turboraft_snapshot_peer_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_snapshot_peer.c"]
+      },
+      "private": {
+        "deps": ["turboraft_snapshot_peer", "turboraft_snapshot_receiver", "saltsbase_tinytest"],
+        "includeDirs": ["../../src/service"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.snapshot_peer"
+      }
+    },
+    "turboraft_snapshot_manager_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_snapshot_manager.c"]
+      },
+      "private": {
+        "deps": ["turboraft_snapshot_manager", "turboraft_snapshot_receiver", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.snapshot_manager"
+      }
+    },
+    "turboraft_snapshot_manager_runtime_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_snapshot_manager_runtime.c"]
+      },
+      "private": {
+        "deps": ["turboraft_snapshot_manager", "turboraft_snapshot_receiver", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.snapshot_manager_runtime"
+      }
+    },
+    "turboraft_transport_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_transport.c"]
+      },
+      "private": {
+        "deps": ["turboraft_cnet", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.transport"
+      }
+    },
+    "turboraft_cnet_peer_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_cnet_peer.c"]
+      },
+      "private": {
+        "deps": ["turboraft_cnet", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.cnet_peer"
+      }
+    },
+    "turboraft_transport_contract_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_transport_contract.c"]
+      },
+      "private": {
+        "deps": ["turboraft_cnet", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.transport_contract"
+      }
+    },
+    "turboraft_peer_handshake_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_peer_handshake.c"]
+      },
+      "private": {
+        "deps": ["turboraft_cnet", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.peer_handshake"
+      }
+    },
+    "turboraft_multicore_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_multicore.c"]
+      },
+      "private": {
+        "deps": ["turboraft_multicore", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.multicore",
+        "timeout": 60
+      }
+    },
+    "turboraft_node_config_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_node_config.c"]
+      },
+      "private": {
+        "deps": ["turboraft_node_config", "saltsbase_tinytest"]
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.node_config"
+      }
+    },
+    "turboraft_multicore_wal_tests": {
+      "kind": "executable",
+      "sources": {
+        "files": ["test_raft_multicore_wal.c", "../../../examples/multicore_node.c"]
+      },
+      "private": {
+        "deps": ["turboraft_node_config", "turboraft_wal_storage", "saltsbase_tinytest"],
+        "defines": {
+          "TURBORAFT_MULTICORE_DEMO_NO_MAIN": null
+        }
+      },
+      "when": {
+        "native": true
+      },
+      "test": {
+        "name": "turboraft.multicore_wal",
+        "timeout": 60
+      }
+    },
+    "turboraft_cflow_orm_recovery_tests_windows": {
+      "kind": "header_only",
+      "when": {
+        "os": "windows",
+        "native": true
+      },
+      "runtimeDeps": ["turboraft_cflow_orm_recovery_tests"],
+      "test": {
+        "name": "turboraft.cflow_orm_sqlite_recovery",
+        "timeout": 90,
+        "labels": ["orm", "recovery", "sqlite"],
+        "tool": "cmake-env",
+        "args": [
+          "ORM_SQLITE_PLUGIN=$builddir/bin/turbodb_driver_sqlite.dll",
+          "--",
+          "${artifact:turboraft_cflow_orm_recovery_tests}"
+        ]
+      }
+    },
+    "turboraft_cflow_orm_recovery_tests_posix": {
+      "kind": "header_only",
+      "when": {
+        "os": ["linux", "macos"],
+        "native": true
+      },
+      "runtimeDeps": ["turboraft_cflow_orm_recovery_tests"],
+      "test": {
+        "name": "turboraft.cflow_orm_sqlite_recovery",
+        "timeout": 90,
+        "labels": ["orm", "recovery", "sqlite"],
+        "tool": "cmake-env",
+        "args": [
+          "ORM_SQLITE_PLUGIN=${envPath:TURBODB_ROOT}/lib/turbodb/drivers/turbodb_driver_sqlite.so",
+          "--",
+          "${artifact:turboraft_cflow_orm_recovery_tests}"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "targets": {
+    "turboraft_durable_fsync_benchmark": {
+      "kind": "executable",
+      "sources": {
+        "files": ["../benchmark_proposal_path.c"]
+      },
+      "private": {
+        "defines": {
+          "_POSIX_C_SOURCE": "200809L"
+        },
+        "deps": ["turboraft_service", "turboraft_wal_storage"]
+      },
+      "when": {
+        "config": "benchmark",
+        "native": true,
+        "os": "linux"
+      },
+      "test": {
+        "name": "turboraft.benchmark_durable_fsync",
+        "labels": ["benchmark"]
+      }
+    }
+  }
+}

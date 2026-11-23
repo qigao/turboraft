@@ -1,0 +1,25 @@
+{
+  "targets": {
+    "turboraft_storage_resource_benchmark": {
+      "kind": "executable",
+      "sources": {
+        "files": ["benchmark_storage_resource.c"]
+      },
+      "private": {
+        "defines": {
+          "_POSIX_C_SOURCE": "200809L"
+        },
+        "deps": ["turboraft_wal_storage"]
+      },
+      "when": {
+        "config": "benchmark",
+        "native": true,
+        "os": "linux"
+      },
+      "test": {
+        "name": "turboraft.benchmark_storage_resource",
+        "labels": ["benchmark"]
+      }
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "include": [
+    "slates/Platforms.json",
+    "slates/Tools.json"
+  ],
+  "env": [
+    "VCPKG_INSTALLED_DIR",
+    "SALTS_BASE_ROOT",
+    "CMETA_ROOT",
+    "SALTS_UTILS_ROOT",
+    "SALTS_CNET_ROOT",
+    "CHTTP_ROOT",
+    "TURBODB_ROOT",
+    "TURBORAFT_MSVC_VCPKG_INSTALLED_DIR",
+    "TURBORAFT_MSVC_SALTS_BASE_ROOT",
+    "TURBORAFT_MSVC_CMETA_ROOT",
+    "TURBORAFT_MSVC_SALTS_UTILS_ROOT",
+    "TURBORAFT_MSVC_SALTS_CNET_ROOT",
+    "TURBORAFT_MSVC_CHTTP_ROOT",
+    "TURBORAFT_MSVC_TURBODB_ROOT",
+    "TURBORAFT_RE2C_ROOT",
+    "LEMON_ROOT",
+    "LLVM_MINGW_ROOT",
+    "VSDEVCMD_BAT",
+    "ANDROID_NDK_TOOLCHAIN_DIR",
+    "SLATE_HOST_SALTS_BASE_ROOT",
+    "SLATE_HOST_SALTS_UTILS_ROOT"
+  ],
+  "defaultPreset": "release",
+  "modules": [
+    "third_party",
+    "raft",
+    "examples",
+    "benchmarks"
+  ],
+  "presets": {
+    "base": {
+      "cStd": "c11",
+      "cxxStd": "c++17",
+      "tests": false
+    },
+    "release": {
+      "config": "release",
+      "options": {
+        "optimization": "speed"
+      },
+      "defines": {
+        "NDEBUG": null
+      },
+      "inherits": "base"
+    },
+    "debug": {
+      "inherits": "base",
+      "config": "debug",
+      "options": {
+        "optimization": "none",
+        "debugInfo": "full"
+      }
+    },
+    "tests": {
+      "inherits": "release",
+      "tests": true
+    },
+    "debug-mingw": {
+      "inherits": "debug",
+      "targetPlatform": "windows-x64",
+      "toolchain": "llvm-mingw-x64"
+    },
+    "debug-msvc": {
+      "inherits": "debug",
+      "targetPlatform": "windows-x64",
+      "toolchain": "msvc-win64",
+      "vsDevCmd": "${envPath:VSDEVCMD_BAT}",
+      "flags": [
+        "/experimental:c11atomics"
+      ],
+      "config": "debug-msvc"
+    },
+    "release-msvc": {
+      "inherits": "release",
+      "targetPlatform": "windows-x64",
+      "toolchain": "msvc-win64",
+      "vsDevCmd": "${envPath:VSDEVCMD_BAT}",
+      "flags": [
+        "/experimental:c11atomics"
+      ]
+    },
+    "debug-tests": {
+      "inherits": "debug",
+      "tests": true
+    },
+    "tests-msvc": {
+      "inherits": "release-msvc",
+      "tests": true
+    },
+    "debug-tests-msvc": {
+      "inherits": "debug-msvc",
+      "tests": true
+    },
+    "benchmarks": {
+      "inherits": "release",
+      "config": "benchmark",
+      "tests": true
+    }
+  }
+}
