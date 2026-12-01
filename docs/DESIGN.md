@@ -38,7 +38,7 @@ transport buffers. Filesystem operations use `fs_*`; durable publication state,
 file-lock ownership, queue limits and shutdown ordering remain unchanged.
 
 Generated wire bindings come from the installed `salts-idlc`. Each codec owns
-one binding for the [current schema](../schema/turboraft_wire.schema). CMake
+one binding for the [current schema](../schema/turboraft_wire.schema). Slate
 generates the C codec and CMeta native-binding metadata under the build tree's
 `generated/wire` directory; checked-in generated copies and parallel historical
 schemas are not used. See the [generation contract](../schema/README.md).
@@ -231,14 +231,13 @@ state machine/SnapshotManager integration.
 Windows commands (inside the VS developer environment with matching SDKs):
 
 ```powershell
-cmake --fresh --preset msvc-release-user -DBUILD_EXAMPLES=ON -DBUILD_BENCHMARKS=ON
-cmake --build --preset msvc-release-user
-ctest --preset msvc-release-user -R 'turboraft\.(multicore|node_config)' --output-on-failure
-ctest --preset msvc-release-user -R '^turboraft\.benchmark\.multicore$' -V
+slate build --preset tests-msvc
+slate test --preset tests-msvc --filter turboraft.multicore
+slate test --preset tests-msvc --filter turboraft.node_config
+slate test --preset benchmarks-msvc --filter turboraft.benchmark.multicore
 ```
 
-Linux uses `gcc-release-user` with the same feature values. Examples and
-benchmarks are part of the complete configured graph. Tests
+Linux uses the `tests` and `benchmarks` presets. Tests
 cover owner affinity, 1/2/4 owners, concurrent producers, per-producer FIFO,
 payload copying, ring wrap, reserved completion credits, stall isolation,
 concurrent stop, partial factory failure, strict config,
@@ -251,7 +250,7 @@ instead of interpreting a local shutdown as a replicated cancellation.
 
 The multicore benchmark uses in-memory storage/state machines and a bounded
 proposal workload. Its output does not establish disk/network throughput or
-linear scaling with owner count. See [Performance](PERFORMANCE.md) for CTest
+linear scaling with owner count. See [Performance](PERFORMANCE.md) for Slate test
 entry points and measurement provenance, and [Diagnostics](DIAGNOSTICS.md) for
 instrumented validation. A Release test run does not establish sanitizer
 coverage.

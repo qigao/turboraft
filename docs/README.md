@@ -34,7 +34,7 @@ the [project README](../README.md) for dependency restoration and preset setup;
 | [Control plane](CONTROL_PLANE.md) | Read-only HTTP/JSON-RPC administration |
 | [Control audit](CONTROL_AUDIT.md) | Audit callbacks, ownership and error semantics |
 | [Text syntax](TEXT_SYNTAX.md) | Query, protocol-debug and replay grammars |
-| [DSL usage](DSL_USAGE.md) | CMake linking and C API examples |
+| [DSL usage](DSL_USAGE.md) | Slate linking and C API examples |
 | [Operations](OPERATIONS.md) | Backup, metrics and incident evidence |
 
 ## Build, verification and SDK contracts
@@ -45,7 +45,7 @@ the [project README](../README.md) for dependency restoration and preset setup;
 | [Diagnostics](DIAGNOSTICS.md) | Sanitizer presets and instrumentation limits |
 | [Chaos testing](CHAOS_TESTING.md) | Multiprocess scenarios and reproducible seed ranges |
 | [Wire fuzz corpus](FUZZING.md) | Deterministic decoder regression coverage |
-| [Performance](PERFORMANCE.md) | In-tree benchmarks and CTest execution |
+| [Performance](PERFORMANCE.md) | In-tree benchmarks and Slate test execution |
 | [Performance policy](PERFORMANCE_SLOS.md) | Implemented checks and requirements for future thresholds |
 | [Pre-1.0 compatibility](PRE_1_0_COMPATIBILITY.md) | Current-only support and future stable ABI criteria |
 | [Callback contracts](PUBLIC_CALLBACK_CONTRACTS.json) | Machine-readable public callback ownership contracts |

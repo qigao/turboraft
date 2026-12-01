@@ -236,10 +236,10 @@ The process-local admitted cursor is never trusted across restart.
 ## Package and compatibility boundary
 
 `TurboRaft::CFlowStateMachine` is assembled with the other source modules and
-exported as a CMake component. Applications explicitly select the installed
+exported as a public SDK component. Applications explicitly select the installed
 components they use. Selecting Core does not add an ORM dependency to Core;
 building TurboRaft's formal test graph requires the ORM fixture SDK.
-See the [package contract](../../cmake/TurboRaftConfig.cmake.in).
+See the [package contract](../../README.md#use-the-installed-sdk).
 
 The asynchronous SPI has an explicit version/size admission contract. The
 synchronous `apply_batch()` interface is a separate supported application path.
@@ -251,7 +251,7 @@ required by this integration.
 
 ## Qualification entry points
 
-The [formal test graph](../../tests/core/CMakeLists.txt) registers:
+The [formal test graph](../../raft/tests/core/module.json) registers:
 
 - `turboraft.cflow_state_machine` for ordered apply and settlement;
 - `turboraft.cflow_failure_matrix` for rejection, failure and shutdown;
@@ -261,7 +261,7 @@ The [formal test graph](../../tests/core/CMakeLists.txt) registers:
 - `turboraft.orm_sqlite_crash` for process termination before and after commit.
 
 The [CI workflow](../../.github/workflows/ci.yml) runs these through the complete
-configured CTest suite. Runtime tests and packaged header/callback/archive
+configured Slate test suite. Runtime tests and packaged header/callback/archive
 inventory checks provide distinct evidence; no separate installed-consumer
 project is part of this qualification. Test registration describes coverage,
 not a passing result for the current revision.

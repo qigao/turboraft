@@ -1,6 +1,6 @@
 # TurboRaft Text Syntax
 
-> 使用指南（CMake 链接、C API 骨架、端到端示例）见
+> 使用指南（Slate 链接、C API 骨架、端到端示例）见
 > [DSL_USAGE.md](DSL_USAGE.md)。
 
 TurboRaft provides three small text languages:
@@ -13,9 +13,8 @@ Configuration DSL is intentionally out of scope.
 
 ## Build
 
-CMake uses the host re2c and Lemon binary packages restored by vcpkg-cache.
-The project uses `TURBORAFT_RE2C_ROOT` and `LEMON_ROOT`. CMake CI also accepts
-`RE2C_ROOT`. `QIGAO_HOST_RID` selects
+Slate uses the host re2c and Lemon binary packages restored by vcpkg-cache.
+The project uses `TURBORAFT_RE2C_ROOT` and `LEMON_ROOT`. `QIGAO_HOST_RID` selects
 the host independently of the target triplet. The Lemon package includes its
 paired `lempar.c` template. See [dependency restoration](../README.md#upstream-dependency-versions).
 The runtime libraries do not depend on either generator. Standalone console

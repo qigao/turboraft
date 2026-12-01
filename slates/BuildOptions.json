@@ -1,0 +1,44 @@
+{
+  "name": "turboraft_build_options",
+  "kind": "header_only",
+  "variants": [
+    {
+      "when": {"driver": "msvc"},
+      "public": {
+        "flags": ["/D_WINDOWS", "/diagnostics:caret", "/W4", "/wd4996",
+                  "/wd4324", "/wd4245", "/wd4100", "/wd4200", "/wd4267", "/wd4244"],
+        "linkFlags": ["/guard:cf"]
+      }
+    },
+    {
+      "when": {"driver": "gcc"},
+      "public": {
+        "flags": ["-fstack-protector-strong", "-Wall", "-Wextra", "-Wpedantic",
+                  "-Wformat=2", "-Wundef", "-Wshadow", "-Wcast-align", "-Wunused", "-Wnull-dereference"]
+      }
+    },
+    {
+      "when": {"os": "linux", "driver": "gcc"},
+      "public": {
+        "flags": ["-fstack-clash-protection"],
+        "linkFlags": ["-Wl,--allow-shlib-undefined,--as-needed,-z,noexecstack,-z,relro,-z,now"]
+      }
+    },
+    {
+      "when": {"os": "linux", "arch": "x64", "driver": "gcc"},
+      "public": {"flags": ["-fcf-protection=full"]}
+    },
+    {
+      "when": {"os": "linux", "arch": "arm64", "driver": "gcc"},
+      "public": {"flags": ["-mbranch-protection=standard"]}
+    },
+    {
+      "when": {"os": "android"},
+      "public": {
+        "flags": ["-fstack-protector-strong", "-Wall", "-Wextra", "-Wpedantic",
+                  "-Wformat=2", "-Wundef", "-Wshadow", "-Wcast-align", "-Wunused", "-Wnull-dereference"],
+        "linkFlags": ["-Wl,--as-needed,-z,noexecstack,-z,relro,-z,now"]
+      }
+    }
+  ]
+}

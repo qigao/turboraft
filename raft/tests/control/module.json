@@ -6,9 +6,10 @@
         "files": ["test_raft_control_plane.c"]
       },
       "private": {
-        "deps": ["turboraft_control_plane", "chttp_client", "saltsbase_json", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_control_plane", "chttp_client", "saltsbase_json", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {

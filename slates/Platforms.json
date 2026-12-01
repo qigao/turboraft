@@ -13,6 +13,11 @@
           "id": "msvc-win64",
           "vcpkgTriplet": "x64-windows",
           "vcpkgRoot": "${env:TURBORAFT_MSVC_VCPKG_INSTALLED_DIR}"
+        },
+        {
+          "id": "ci-msvc-win64",
+          "vcpkgTriplet": "x64-windows",
+          "vcpkgRoot": "${env:TURBORAFT_MSVC_VCPKG_INSTALLED_DIR}"
         }
       ]
     },
@@ -45,6 +50,16 @@
           "id": "clang-linux-x64",
           "vcpkgTriplet": "x64-linux",
           "vcpkgRoot": "${env:VCPKG_INSTALLED_DIR}"
+        },
+        {
+          "id": "ci-gcc-linux-x64",
+          "vcpkgTriplet": "x64-linux",
+          "vcpkgRoot": "${env:VCPKG_INSTALLED_DIR}"
+        },
+        {
+          "id": "ci-clang-linux-x64",
+          "vcpkgTriplet": "x64-linux",
+          "vcpkgRoot": "${env:VCPKG_INSTALLED_DIR}"
         }
       ]
     },
@@ -54,6 +69,11 @@
       "toolchains": [
         {
           "id": "apple-clang-x64",
+          "vcpkgTriplet": "x64-osx",
+          "vcpkgRoot": "${env:VCPKG_INSTALLED_DIR}"
+        },
+        {
+          "id": "gcc-macos-x64",
           "vcpkgTriplet": "x64-osx",
           "vcpkgRoot": "${env:VCPKG_INSTALLED_DIR}"
         }
@@ -83,6 +103,11 @@
           "id": "clang-linux-arm64",
           "vcpkgTriplet": "arm64-linux",
           "vcpkgRoot": "${env:VCPKG_INSTALLED_DIR}"
+        },
+        {
+          "id": "ci-clang-linux-arm64",
+          "vcpkgTriplet": "arm64-linux",
+          "vcpkgRoot": "${env:VCPKG_INSTALLED_DIR}"
         }
       ]
     },
@@ -92,6 +117,16 @@
       "toolchains": [
         {
           "id": "apple-clang-arm64",
+          "vcpkgTriplet": "arm64-osx",
+          "vcpkgRoot": "${env:VCPKG_INSTALLED_DIR}"
+        },
+        {
+          "id": "ci-apple-clang-arm64",
+          "vcpkgTriplet": "arm64-osx",
+          "vcpkgRoot": "${env:VCPKG_INSTALLED_DIR}"
+        },
+        {
+          "id": "gcc-macos-arm64",
           "vcpkgTriplet": "arm64-osx",
           "vcpkgRoot": "${env:VCPKG_INSTALLED_DIR}"
         }
@@ -227,6 +262,72 @@
       "runtimeBins": [
         "${env:ANDROID_NDK_TOOLCHAIN_DIR}/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"
       ]
+    },
+    "ci-gcc-linux-x64": {
+      "driver": "gcc",
+      "hostOs": "linux",
+      "hostArch": "x64",
+      "cc": "gcc",
+      "cxx": "g++",
+      "ar": "gcc-ar",
+      "ld": "g++",
+      "launcher": "sccache"
+    },
+    "ci-clang-linux-arm64": {
+      "driver": "clang",
+      "hostOs": "linux",
+      "hostArch": "arm64",
+      "cc": "clang",
+      "cxx": "clang++",
+      "ar": "llvm-ar",
+      "ld": "clang++",
+      "launcher": "sccache"
+    },
+    "ci-clang-linux-x64": {
+      "driver": "clang",
+      "hostOs": "linux",
+      "hostArch": "x64",
+      "cc": "clang",
+      "cxx": "clang++",
+      "ar": "llvm-ar",
+      "ld": "clang++",
+      "launcher": "sccache"
+    },
+    "ci-apple-clang-arm64": {
+      "driver": "clang",
+      "hostOs": "macos",
+      "hostArch": "arm64",
+      "cc": "clang",
+      "cxx": "clang++",
+      "ar": "ar",
+      "ld": "clang++",
+      "launcher": "sccache"
+    },
+    "ci-msvc-win64": {
+      "driver": "msvc",
+      "cc": "cl.exe",
+      "cxx": "cl.exe",
+      "ar": "lib.exe",
+      "ld": "link.exe",
+      "launcher": "sccache"
+    },
+    "gcc-macos-arm64": {
+      "driver": "gcc",
+      "hostOs": "macos",
+      "hostArch": "arm64",
+      "cc": "gcc-15",
+      "cxx": "g++-15",
+      "ar": "gcc-ar-15",
+      "ld": "g++-15"
+    },
+    "gcc-macos-x64": {
+      "driver": "gcc",
+      "hostOs": "macos",
+      "hostArch": "x64",
+      "cc": "gcc-15",
+      "cxx": "g++-15",
+      "ar": "gcc-ar-15",
+      "ld": "g++-15"
     }
   }
 }

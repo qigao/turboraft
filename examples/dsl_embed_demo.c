@@ -12,9 +12,7 @@
  * See docs/DSL_USAGE.md for the full usage guide.
  *
  * Build (in-tree):
- *   cmake --preset win-release-user -DBUILD_EXAMPLES=ON
- *   cmake --build --preset win-release-user --target turboraft_dsl_embed_demo
- *   build/msvc-release/bin/turboraft_dsl_embed_demo
+ *   slate run --preset release --target turboraft_dsl_embed_demo
  */
 #include <turboraft/raft_core.h>
 #include <turboraft/text_query_executor.h>

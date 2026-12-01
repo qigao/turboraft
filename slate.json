@@ -1,7 +1,9 @@
 {
+  "version": "0.3.3",
   "include": [
     "slates/Platforms.json",
-    "slates/Tools.json"
+    "slates/Tools.json",
+    "slates/CI.json"
   ],
   "env": [
     "VCPKG_INSTALLED_DIR",
@@ -24,7 +26,13 @@
     "VSDEVCMD_BAT",
     "ANDROID_NDK_TOOLCHAIN_DIR",
     "SLATE_HOST_SALTS_BASE_ROOT",
-    "SLATE_HOST_SALTS_UTILS_ROOT"
+    "SLATE_HOST_SALTS_UTILS_ROOT",
+    "SALTS_BASE_VERSION",
+    "CMETA_VERSION",
+    "SALTS_CNET_VERSION",
+    "SALTS_UTILS_VERSION",
+    "CHTTP_VERSION",
+    "TURBODB_VERSION"
   ],
   "defaultPreset": "release",
   "modules": [
@@ -71,19 +79,13 @@
       "targetPlatform": "windows-x64",
       "toolchain": "msvc-win64",
       "vsDevCmd": "${envPath:VSDEVCMD_BAT}",
-      "flags": [
-        "/experimental:c11atomics"
-      ],
       "config": "debug-msvc"
     },
     "release-msvc": {
       "inherits": "release",
       "targetPlatform": "windows-x64",
       "toolchain": "msvc-win64",
-      "vsDevCmd": "${envPath:VSDEVCMD_BAT}",
-      "flags": [
-        "/experimental:c11atomics"
-      ]
+      "vsDevCmd": "${envPath:VSDEVCMD_BAT}"
     },
     "debug-tests": {
       "inherits": "debug",
@@ -101,6 +103,41 @@
       "inherits": "release",
       "config": "benchmark",
       "tests": true
+    },
+    "asan-ubsan": {
+      "inherits": "debug-tests",
+      "config": "asan-ubsan",
+      "targetPlatform": "linux-x64",
+      "toolchain": "clang-linux-x64",
+      "options": {
+        "sanitizers": "address,undefined"
+      },
+      "flags": [
+        "-O1",
+        "-fno-omit-frame-pointer",
+        "-fno-optimize-sibling-calls"
+      ]
+    },
+    "tsan": {
+      "inherits": "debug-tests",
+      "config": "tsan",
+      "targetPlatform": "linux-x64",
+      "toolchain": "clang-linux-x64",
+      "options": {
+        "sanitizers": "thread"
+      },
+      "flags": [
+        "-O1",
+        "-fno-omit-frame-pointer",
+        "-fno-optimize-sibling-calls"
+      ]
+    },
+    "benchmarks-msvc": {
+      "inherits": "tests-msvc",
+      "config": "benchmark"
     }
-  }
+  },
+  "moduleFiles": [
+    "slates/BuildOptions.json"
+  ]
 }

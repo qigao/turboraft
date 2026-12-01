@@ -57,8 +57,8 @@ database-specific state-machine component or a universal SQL schema.
 
 ## Configuration and qualification
 
-Expose the intended matching TurboDB SDK through `CMAKE_PREFIX_PATH` or
-`TurboDB_DIR`. With `BUILD_TESTS=ON`, CMake requires the package, `Orm::C` and
+Select the matching TurboDB SDK with `TURBODB_ROOT`
+(`TURBORAFT_MSVC_TURBODB_ROOT` for MSVC). The test preset requires the ORM and
 the installed SQLite driver used by the formal
 recovery/crash fixtures. The normal test graph includes both tests; there is no
 ORM-specific feature switch or source profile. Dependency lookup, linking and
@@ -68,18 +68,17 @@ Windows local validation, from a Visual Studio developer environment with the
 [required SDK inputs](../../README.md#upstream-dependency-versions):
 
 ```powershell
-cmake --fresh --preset msvc-release-user
-cmake --build --preset msvc-release-user
-ctest --preset msvc-release-user -R "^turboraft\.(cflow_orm_sqlite_recovery|orm_sqlite_crash)$" --output-on-failure
+slate build --preset tests-msvc
+slate test --preset tests-msvc --label sqlite
 ```
 
-Linux Release uses `gcc-release-user`. The
+Linux Release uses `tests --compiler gcc`. The
 [current CI workflow](../../.github/workflows/ci.yml) builds the complete graph
-and runs the full CTest suite, including these entries. The recovery fixture
+and runs the full Slate test suite, including these entries. The recovery fixture
 checks rollback, commit-unknown reconciliation, conflicting identity rejection
 and absence of duplicate effects. The process-crash fixture checks termination
 before and after commit. Tests own their temporary database files and schema;
-CTest supplies the SQLite driver path from the installed TurboDB SDK.
+Slate test supplies the SQLite driver path from the installed TurboDB SDK.
 
 The native CI matrix builds the selected TurboDB tag against the same Salts
 SDKs as TurboRaft and supplies the installed SQLite driver to these tests.

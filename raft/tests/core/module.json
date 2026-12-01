@@ -6,9 +6,10 @@
         "files": ["test_raft_core.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -21,9 +22,10 @@
         "files": ["test_raft_operation_status.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -36,10 +38,11 @@
         "files": ["test_raft_control_operation.c", "../../src/control/raft_control_operation.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "cmeta_cmeta", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_core", "cmeta_cmeta", "saltsbase_tinytest"],
         "includeDirs": ["../../src/control"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -52,9 +55,10 @@
         "files": ["test_raft_control_audit.c", "../../src/control/raft_control_audit.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -67,9 +71,10 @@
         "files": ["test_raft_check_quorum.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -82,9 +87,10 @@
         "files": ["test_raft_cluster_simulation.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -97,10 +103,11 @@
         "files": ["test_raft_log.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "cmeta_cstl", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_core", "cmeta_cstl", "saltsbase_tinytest"],
         "includeDirs": ["../../src/core"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -113,9 +120,10 @@
         "files": ["test_raft_replication.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -128,9 +136,10 @@
         "files": ["test_raft_leadership_transfer.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -143,9 +152,10 @@
         "files": ["test_raft_read_index.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -158,9 +168,10 @@
         "files": ["test_raft_learner.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -173,10 +184,11 @@
         "files": ["test_raft_configuration.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"],
         "includeDirs": ["../../src/core"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -189,10 +201,11 @@
         "files": ["test_raft_configuration_wire.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"],
         "includeDirs": ["../../src/core"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -205,10 +218,11 @@
         "files": ["test_raft_membership.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"],
         "includeDirs": ["../../src/core"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -221,10 +235,11 @@
         "files": ["test_raft_membership_transition.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"],
         "includeDirs": ["../../src/core"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -237,10 +252,11 @@
         "files": ["test_raft_configuration_log.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "cmeta_cstl", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_core", "cmeta_cstl", "saltsbase_tinytest"],
         "includeDirs": ["../../src/core"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -253,10 +269,11 @@
         "files": ["test_raft_peer_set.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"],
         "includeDirs": ["../../src/core"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -269,9 +286,10 @@
         "files": ["test_raft_joint_consensus.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -284,10 +302,11 @@
         "files": ["test_raft_joint_recovery.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"],
         "includeDirs": ["../../src/core"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -300,9 +319,10 @@
         "files": ["test_raft_recovery.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -315,9 +335,10 @@
         "files": ["test_raft_apply_ack.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -330,9 +351,10 @@
         "files": ["test_raft_runtime.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "turboraft_data_stream", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "turboraft_data_stream", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -345,9 +367,10 @@
         "files": ["test_raft_apply_runtime.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -360,9 +383,10 @@
         "files": ["test_raft_cflow_state_machine.c"]
       },
       "private": {
-        "deps": ["turboraft_cflow_state_machine", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_cflow_state_machine", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -375,9 +399,10 @@
         "files": ["test_raft_cflow_failure_matrix.c"]
       },
       "private": {
-        "deps": ["turboraft_cflow_state_machine", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_cflow_state_machine", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -390,9 +415,10 @@
         "files": ["test_raft_cflow_payload_ownership.c"]
       },
       "private": {
-        "deps": ["turboraft_cflow_state_machine", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_cflow_state_machine", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -405,9 +431,10 @@
         "files": ["test_raft_cflow_snapshot_replay.c"]
       },
       "private": {
-        "deps": ["turboraft_cflow_state_machine", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_cflow_state_machine", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -420,9 +447,10 @@
         "files": ["test_raft_cflow_orm_recovery.c"]
       },
       "private": {
-        "deps": ["turboraft_cflow_state_machine", "turbodb_orm", "saltsbase_coroutine", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_cflow_state_machine", "turbodb_orm", "saltsbase_coroutine", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "variants": [
@@ -441,10 +469,11 @@
         "files": ["test_raft_service.c"]
       },
       "private": {
-        "deps": ["turboraft_service", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_service", "saltsbase_tinytest"],
         "includeDirs": ["../../src/service"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -457,9 +486,10 @@
         "files": ["test_raft_service_diagnostics.c"]
       },
       "private": {
-        "deps": ["turboraft_service", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_service", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -473,6 +503,7 @@
       },
       "private": {
         "deps": [
+          "turboraft_build_options",
           "turboraft_cnet",
           "turboraft_snapshot_sender",
           "turboraft_snapshot_receiver",
@@ -481,6 +512,7 @@
         "includeDirs": ["../../src/transport"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -493,9 +525,10 @@
         "files": ["test_raft_proposal_batch.c"]
       },
       "private": {
-        "deps": ["turboraft_service", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_service", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -508,9 +541,10 @@
         "files": ["test_raft_snapshot_policy.c"]
       },
       "private": {
-        "deps": ["turboraft_service", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_service", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -523,9 +557,10 @@
         "files": ["test_raft_compaction_replication.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -538,10 +573,11 @@
         "files": ["test_raft_snapshot_installer.c"]
       },
       "private": {
-        "deps": ["turboraft_snapshot_installer", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_snapshot_installer", "saltsbase_tinytest"],
         "includeDirs": ["../../src/service"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -554,10 +590,11 @@
         "files": ["test_raft_service_wal_reload.c"]
       },
       "private": {
-        "deps": ["turboraft_service_wal_reload", "turboraft_snapshot_installer", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_service_wal_reload", "turboraft_snapshot_installer", "saltsbase_tinytest"],
         "includeDirs": ["../../src/service"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -570,9 +607,10 @@
         "files": ["test_raft_wire_codec.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -585,9 +623,10 @@
         "files": ["test_raft_data_stream.c"]
       },
       "private": {
-        "deps": ["turboraft_data_stream", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_data_stream", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -600,10 +639,11 @@
         "files": ["test_raft_wal_storage.c"]
       },
       "private": {
-        "deps": ["turboraft_wal_storage", "saltsbase_tinytest", "turboraft_xxhash"],
+        "deps": ["turboraft_build_options", "turboraft_wal_storage", "saltsbase_tinytest", "turboraft_xxhash"],
         "includeDirs": ["../../src/storage"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -616,10 +656,11 @@
         "files": ["test_raft_wal_io_fault.c"]
       },
       "private": {
-        "deps": ["turboraft_wal_storage"],
+        "deps": ["turboraft_build_options", "turboraft_wal_storage"],
         "includeDirs": ["../../src/storage"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -632,10 +673,11 @@
         "files": ["test_raft_service_wal_fault.c"]
       },
       "private": {
-        "deps": ["turboraft_service", "turboraft_wal_storage"],
+        "deps": ["turboraft_build_options", "turboraft_service", "turboraft_wal_storage"],
         "includeDirs": ["../../src/storage"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -649,10 +691,11 @@
         "files": ["test_raft_wal_publish_fault.c"]
       },
       "private": {
-        "deps": ["turboraft_wal_storage"],
+        "deps": ["turboraft_build_options", "turboraft_wal_storage"],
         "includeDirs": ["../../src/storage"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true,
         "os": "linux"
       },
@@ -661,6 +704,7 @@
     "wal_snapshot_staging_fsync_fault_case": {
       "kind": "header_only",
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true,
         "os": "linux"
       },
@@ -674,6 +718,7 @@
     "wal_snapshot_directory_fsync_fault_case": {
       "kind": "header_only",
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true,
         "os": "linux"
       },
@@ -687,6 +732,7 @@
     "wal_manifest_staging_fsync_fault_case": {
       "kind": "header_only",
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true,
         "os": "linux"
       },
@@ -700,6 +746,7 @@
     "wal_manifest_directory_fsync_fault_case": {
       "kind": "header_only",
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true,
         "os": "linux"
       },
@@ -716,10 +763,11 @@
         "files": ["test_raft_wire_fuzz_corpus.c", "../fuzz/raft_wire_fuzz.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_core", "saltsbase_tinytest"],
         "includeDirs": ["../fuzz"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -732,9 +780,10 @@
         "files": ["test_raft_snapshot_receiver.c"]
       },
       "private": {
-        "deps": ["turboraft_snapshot_receiver", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_snapshot_receiver", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -747,9 +796,10 @@
         "files": ["test_raft_snapshot_sender.c"]
       },
       "private": {
-        "deps": ["turboraft_snapshot_sender", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_snapshot_sender", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -762,10 +812,11 @@
         "files": ["test_raft_snapshot_coordinator.c"]
       },
       "private": {
-        "deps": ["turboraft_snapshot_coordinator", "turboraft_snapshot_receiver", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_snapshot_coordinator", "turboraft_snapshot_receiver", "saltsbase_tinytest"],
         "includeDirs": ["../../src/service"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -778,10 +829,11 @@
         "files": ["test_raft_group_queue.c"]
       },
       "private": {
-        "deps": ["turboraft_cnet", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_cnet", "saltsbase_tinytest"],
         "includeDirs": ["../../src/transport"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -794,9 +846,10 @@
         "files": ["test_raft_multigroup_wire.c"]
       },
       "private": {
-        "deps": ["turboraft_cnet", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_cnet", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -809,10 +862,11 @@
         "files": ["test_raft_snapshot_peer.c"]
       },
       "private": {
-        "deps": ["turboraft_snapshot_peer", "turboraft_snapshot_receiver", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_snapshot_peer", "turboraft_snapshot_receiver", "saltsbase_tinytest"],
         "includeDirs": ["../../src/service"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -825,9 +879,10 @@
         "files": ["test_raft_snapshot_manager.c"]
       },
       "private": {
-        "deps": ["turboraft_snapshot_manager", "turboraft_snapshot_receiver", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_snapshot_manager", "turboraft_snapshot_receiver", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -840,9 +895,10 @@
         "files": ["test_raft_snapshot_manager_runtime.c"]
       },
       "private": {
-        "deps": ["turboraft_snapshot_manager", "turboraft_snapshot_receiver", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_snapshot_manager", "turboraft_snapshot_receiver", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -855,9 +911,10 @@
         "files": ["test_raft_transport.c"]
       },
       "private": {
-        "deps": ["turboraft_cnet", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_cnet", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -870,9 +927,10 @@
         "files": ["test_raft_cnet_peer.c"]
       },
       "private": {
-        "deps": ["turboraft_cnet", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_cnet", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -885,9 +943,10 @@
         "files": ["test_raft_transport_contract.c"]
       },
       "private": {
-        "deps": ["turboraft_cnet", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_cnet", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -900,9 +959,10 @@
         "files": ["test_raft_peer_handshake.c"]
       },
       "private": {
-        "deps": ["turboraft_cnet", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_cnet", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -915,9 +975,10 @@
         "files": ["test_raft_multicore.c"]
       },
       "private": {
-        "deps": ["turboraft_multicore", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_multicore", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -931,9 +992,10 @@
         "files": ["test_raft_node_config.c"]
       },
       "private": {
-        "deps": ["turboraft_node_config", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_node_config", "saltsbase_tinytest"]
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -946,12 +1008,13 @@
         "files": ["test_raft_multicore_wal.c", "../../../examples/multicore_node.c"]
       },
       "private": {
-        "deps": ["turboraft_node_config", "turboraft_wal_storage", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_node_config", "turboraft_wal_storage", "saltsbase_tinytest"],
         "defines": {
           "TURBORAFT_MULTICORE_DEMO_NO_MAIN": null
         }
       },
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "native": true
       },
       "test": {
@@ -962,38 +1025,36 @@
     "turboraft_cflow_orm_recovery_tests_windows": {
       "kind": "header_only",
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "os": "windows",
         "native": true
       },
-      "runtimeDeps": ["turboraft_cflow_orm_recovery_tests"],
+      "runtimeDeps": ["turboraft_cflow_orm_recovery_tests", "turbodb_orm"],
       "test": {
         "name": "turboraft.cflow_orm_sqlite_recovery",
         "timeout": 90,
         "labels": ["orm", "recovery", "sqlite"],
-        "tool": "cmake-env",
-        "args": [
-          "ORM_SQLITE_PLUGIN=$builddir/bin/turbodb_driver_sqlite.dll",
-          "--",
-          "${artifact:turboraft_cflow_orm_recovery_tests}"
+        "program": "${artifact:turboraft_cflow_orm_recovery_tests}",
+        "environment": [
+          "ORM_SQLITE_PLUGIN=$builddir/bin/turbodb_driver_sqlite.dll"
         ]
       }
     },
     "turboraft_cflow_orm_recovery_tests_posix": {
       "kind": "header_only",
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "os": ["linux", "macos"],
         "native": true
       },
-      "runtimeDeps": ["turboraft_cflow_orm_recovery_tests"],
+      "runtimeDeps": ["turboraft_cflow_orm_recovery_tests", "turbodb_orm"],
       "test": {
         "name": "turboraft.cflow_orm_sqlite_recovery",
         "timeout": 90,
         "labels": ["orm", "recovery", "sqlite"],
-        "tool": "cmake-env",
-        "args": [
-          "ORM_SQLITE_PLUGIN=${envPath:TURBODB_ROOT}/lib/turbodb/drivers/turbodb_driver_sqlite.so",
-          "--",
-          "${artifact:turboraft_cflow_orm_recovery_tests}"
+        "program": "${artifact:turboraft_cflow_orm_recovery_tests}",
+        "environment": [
+          "ORM_SQLITE_PLUGIN=${envPath:TURBODB_ROOT}/lib/turbodb/drivers/turbodb_driver_sqlite.so"
         ]
       }
     }

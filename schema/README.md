@@ -6,13 +6,9 @@ snapshot chunks with canonical ConfState metadata, and snapshot acknowledgements
 The version 6 envelope is defined by `TR_RAFT_WIRE_VERSION` in
 [`raft_wire_codec.h`](../raft/include/turboraft/raft_wire_codec.h).
 
-CMake generates one C header/source pair under the selected preset's
-`build/<preset>/schema/generated/wire/` directory. The `turboraft_wire_schema`
-object target owns generation and compilation; `turboraft_core` consumes it.
-The control-plane DTOs are owned by `turboraft_control_schema` under
-`build/<preset>/schema/generated/control/`. Generated files are build artifacts
-and are not retained in the source tree. Each build directory owns its output;
-different presets do not overwrite one another's generated code.
+The Slate `turboraft_core` target generates and compiles the wire binding in
+`$builddir/schema/generated/wire`. The `turboraft_control_plane` target owns
+the control DTOs in `$builddir/schema/generated/control`.
 
 Configure requires `salts-idlc` from the selected `SALTS_UTILS_ROOT`. The wire
 build explicitly enables
@@ -23,8 +19,7 @@ DataBind remains a runtime dependency; the schema compiler is a build-time tool.
 Regenerate through the normal project build after loading the SDK environment:
 
 ```powershell
-cmake --preset native-release-user
-cmake --build --preset native-release-user
+slate build --preset release
 ```
 
 Only the current wire contract is supported. There are no historical schema

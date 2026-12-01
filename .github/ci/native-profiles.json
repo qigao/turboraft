@@ -1,0 +1,56 @@
+[
+  {
+    "name": "linux-gcc-x64",
+    "runner": "ubuntu-24.04",
+    "host": "linux-x64",
+    "triplet": "x64-linux",
+    "sdk": "linux-gcc-x64",
+    "cnet": "linux-gcc-x64",
+    "preset": "gcc-release-user"
+  },
+  {
+    "name": "linux-clang-arm64",
+    "runner": "ubuntu-24.04-arm",
+    "host": "linux-arm64",
+    "triplet": "arm64-linux",
+    "sdk": "linux-clang-arm64",
+    "cnet": "linux-arm64",
+    "preset": "llvm-native-release-user"
+  },
+  {
+    "name": "linux-clang-x64-asan-ubsan",
+    "runner": "ubuntu-24.04",
+    "host": "linux-x64",
+    "triplet": "x64-linux",
+    "sdk": "linux-clang-x64",
+    "cnet": "linux-x64-asan-ubsan",
+    "preset": "llvm-native-asan-ubsan-user"
+  },
+  {
+    "name": "linux-clang-x64-tsan",
+    "runner": "ubuntu-24.04",
+    "host": "linux-x64",
+    "triplet": "x64-linux",
+    "sdk": "linux-clang-x64-tsan",
+    "cnet": "linux-x64-tsan",
+    "preset": "llvm-native-tsan-user"
+  },
+  {
+    "name": "macos-clang-arm64",
+    "runner": "macos-15",
+    "host": "macos-arm64",
+    "triplet": "arm64-osx",
+    "sdk": "macos-clang-arm64",
+    "cnet": "macos-arm64",
+    "preset": "llvm-native-release-user"
+  },
+  {
+    "name": "windows-msvc-x64",
+    "runner": "windows-2025",
+    "host": "windows-x64",
+    "triplet": "x64-windows",
+    "sdk": "windows-msvc-x64",
+    "cnet": "windows-msvc-x64",
+    "preset": "msvc-release-user"
+  }
+]

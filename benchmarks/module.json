@@ -12,7 +12,7 @@
         "files": ["benchmark_turboraft.c"]
       },
       "private": {
-        "deps": ["turboraft_core", "turboraft_wal_storage", "saltsbase_tinytest"],
+        "deps": ["turboraft_build_options", "turboraft_core", "turboraft_wal_storage", "saltsbase_tinytest"],
         "defines": {
           "TURBORAFT_BENCHMARK_WAL": "1"
         }
@@ -36,7 +36,7 @@
         "defines": {
           "_POSIX_C_SOURCE": "200809L"
         },
-        "deps": ["turboraft_service", "turboraft_wal_storage"]
+        "deps": ["turboraft_build_options", "turboraft_service", "turboraft_wal_storage"]
       },
       "when": {
         "config": "benchmark",
@@ -50,7 +50,7 @@
         "files": ["benchmark_multicore.c"]
       },
       "private": {
-        "deps": ["turboraft_multicore", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_multicore", "saltsbase_tinytest"]
       },
       "variants": [
         {

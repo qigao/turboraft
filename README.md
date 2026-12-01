@@ -40,170 +40,33 @@ the bytes.
 
 ## Dependencies
 
-Source builds require installations provided through:
-
-- `SALTS_BASE_VERSION` / `SALTS_BASE_ROOT`
-- `CMETA_VERSION` / `CMETA_ROOT`
-- `SALTS_CNET_VERSION` / `SALTS_CNET_ROOT`
-- `SALTS_UTILS_VERSION` / `SALTS_UTILS_ROOT`
-
-Load the required non-secret assignments from local `.env` into the invoking
-process. [User environments](presets/UserEnvironments.json) pass those version
-and root values through to CMake. CMake does not parse `.env` or choose another
-SDK generation. Dependency versions use `EXACT`, and roots use
-`NO_DEFAULT_PATH` / `NO_CMAKE_FIND_ROOT_PATH`; missing inputs and version
-mismatches fail configuration. Do not configure duplicate locations for these
-split SDKs through `<Package>_DIR`.
-
-Select CHttp and the test-only TurboDB release with `CHTTP_VERSION` and
-`TURBODB_VERSION` in `.env`. Their SDKs use the `CHTTP_ROOT` and `TURBODB_ROOT` assignments
-from the same file. Their CMake config packages and runtime library paths
-come from those roots. Third-party libraries come from the selected
-`VCPKG_INSTALLED_DIR` / `VCPKG_TARGET_TRIPLET` prefix. No duplicate `<Package>_DIR`
-selectors or alternate dependency sources are configured.
-
-Configure, build, test and install through the supplied user presets. Use
-forward slashes in Windows root values. After changing an SDK, compiler or
-triplet, run `cmake --fresh --preset <user-preset>` to discard previous package
-discoveries. The project version remains TurboRaft's release version; it is
-independent of dependency selectors.
-
-The source build uses the split SaltsBase, CMeta, SaltsUtils and SaltsCNet
-packages. CMeta exports `CMeta::CMeta`, `CMeta::CSTL` and `CMeta::CFlow`;
-SaltsBase exports the Core, NativeIO, Coroutine and TinyTest targets.
-SaltsCNet exports `Salts::Crypto`; snapshot transfers, data streams and WAL
-snapshot verification use its `<crypto/sha256.h>` API.
-CHttp and TurboDB must be built against the matching SDK generation and
-compiler/triplet. The installed TurboRaft config imports its targets only; the
-consuming project selects and finds its upstream dependencies from its own
-loaded `.env` before importing those targets.
+TurboRaft builds with Slate 0.1.21, Ninja, Python 3.10 or later, and a C11
+toolchain. Install pkgconf on the host for the vcpkg dependency provider.
 
 ### Upstream dependency versions
 
-The parent environment selects `VCPKG_CACHE_VERSION` (an exact release without
-`v`) and `VCPKG_CACHE_REPOSITORY_ROOT` (a checkout of that tag). The current
-selection in [.env.example](.env.example) is `0.1.3`. CMake does not load `.env`.
-Keep credentials private and load only the required assignments in the invoking
-process. The native CI matrix reads the version assignments synchronized from
-that file through `TURBORAFT_CI_ENV`.
+Select exact SaltsBase, CMeta, SaltsUtils, SaltsCNet, CHttp and test-only
+TurboDB versions and installation roots in [.env.example](.env.example).
+Set their values in a local `.env`. Slate reads declared keys from that file
+and gives the process environment precedence. Use roots from the same compiler,
+architecture and triplet. SaltsUtils supplies DataBind and the host schema
+compiler, and SaltsCNet supplies the SHA-256 implementation.
 
-[Platform descriptors](cmake/dependencies/) are inputs to vcpkg-cache's shared
-`resolve-release` command. Use that checkout's
-`scripts/restore-native-dependency.py` to resolve an exact URL/SHA-256 lock,
-then restore it with `locked`. Copy the returned `root` and matching triplet
-into the existing `.env` assignments; CMake consumes those selections directly.
-The removed repository-local `cmake/native_dependencies.py` wrapper must not be
-restored. The [CI native-input action](.github/actions/setup-native-inputs/action.yml)
-calls the shared CLI directly for resolution, download and restore.
+Select the vcpkg-cache tag with `VCPKG_CACHE_VERSION` and its checkout with
+`VCPKG_CACHE_REPOSITORY_ROOT`. Pass the matching [platform descriptor](dependencies/)
+to that checkout's `scripts/restore-native-dependency.py resolve-release`,
+then run `locked` with the resulting URL/SHA-256 lock. Set
+`VCPKG_INSTALLED_DIR` to the restored root containing the target triplet.
+Restore the pinned [re2c](dependencies/re2c.lock.json) and
+[Lemon](dependencies/lemon.lock.json) packages for the build host. Set
+`TURBORAFT_RE2C_ROOT` and `LEMON_ROOT` to their receipt roots. Lemon uses
+the template from that same package.
 
-After loading the selected `.env` assignments in the parent process:
-
-```powershell
-cmake --fresh --preset native-release-user
-cmake --build --preset native-release-user
-ctest --preset native-release-user
-```
-
-The selected `.env` supplies `VCPKG_INSTALLED_DIR`, `VCPKG_TARGET_TRIPLET`,
-`TURBORAFT_RE2C_ROOT`, `LEMON_ROOT`, and the explicit host `QIGAO_HOST_RID`.
-CMake CI can also supply re2c through `RE2C_ROOT`. User presets expose the
-selected target prefix through `CMAKE_PREFIX_PATH`; TurboRaft configure does
-not run vcpkg or use its toolchain to search other installations. Installation
-directories include release, triplet/host and digest, preserving older SDKs.
-When updating local `.env`, copy only these non-secret receipt values and keep
-the matching compiler/triplet selection. Always fresh-configure after SDK,
-compiler or triplet changes.
-
-Both re2c and Lemon come from the pinned vcpkg-cache binary packages in
-[re2c.lock.json](cmake/re2c.lock.json) and [lemon.lock.json](cmake/lemon.lock.json).
-The Lemon executable and template are validated as one package for the selected
-host. There is no repository-built Lemon or standalone command-line tools.
-
-The split SDK selectors and the discovered CHttp/TurboDB packages must
-describe one matching SDK closure. [.env.example](.env.example) lists the split
-SDK selectors. Neither the removed monolithic `Salts` package nor a historical
-SDK is a fallback for a missing split package. CI restores the native Salts SDKs and builds CHttp and TurboDB from their
-selected tags using the same compiler and SDK roots. See the
-[native matrix and version synchronization](docs/SUPPORTED_PLATFORMS.md).
-
-CI also uses [sccache](https://github.com/mozilla/sccache) 0.16.0 (Apache-2.0)
-through the shared [setup action](.github/actions/setup-sccache/action.yml).
-It supports GCC, Clang and MSVC via CMake's C/C++ compiler launchers and stores
-individual compilation results in the GitHub Actions cache backend. Cache
-partitions include OS, architecture, compiler family, build configuration
-(including sanitizer mode), and job profile. They remain stable across commits;
-sccache checks compiler identity, flags, source and included headers before
-reusing an object. CMake configuration, linking and the existing tests still run
-on every invocation, and the same-run SDK artifact flow is preserved.
-
-The upstream action prints cache statistics in the job log and summary. Compare
-hits, misses, non-cacheable calls and build duration between a cold run and a
-later commit to measure reuse of unaffected compilation units. GitHub cache
-scope, eviction and service rate limits can reduce reuse; there is no promised
-speedup. See the [backend documentation](https://github.com/mozilla/sccache/blob/v0.16.0/docs/GHA.md).
-Current MSVC CI profiles use Release. Any future MSVC Debug/RelWithDebInfo cache
-profile must select embedded debug information (`/Z7`, via CMP0141 and
-`CMAKE_MSVC_DEBUG_INFORMATION_FORMAT` with CMake 3.25+) to avoid shared compiler
-PDB files; see the [MSVC integration notes](https://github.com/mozilla/sccache#usage).
-To invalidate the compiler cache, increment `turboraft-v1` in the setup action.
-To roll back caching, remove the `setup-sccache` steps from the workflows;
-the project presets and compiler settings require no changes.
-
-Download the binary SDK for your platform and compiler from
-[GitHub Releases](https://github.com/qigao/turboraft/releases). Each release
-provides four CMake SDK archives, a JSON manifest with upstream versions and
-SHA-256 checksums. Extract the selected archive and use its root as the
-TurboRaft installation prefix. See [platforms and packaging](docs/SUPPORTED_PLATFORMS.md#native-sdk-packaging).
-
-Snapshot and WAL SHA-256 use Salts `cmeta_crypto.h`, backed by GmSSL, with no
-OpenSSL/BoringSSL link dependency.
+[Native CI](docs/SUPPORTED_PLATFORMS.md) verifies the upstream release inputs
+and builds the pinned CHttp and TurboDB tags with their own build systems.
+The four release archives and checksums are on [GitHub Releases](https://github.com/qigao/turboraft/releases).
 
 ### Source builds
-
-All library modules are assembled unconditionally. [CMakeOptions.cmake](CMakeOptions.cmake)
-provides `BUILD_TESTS`, `BUILD_BENCHMARKS`, and `BUILD_EXAMPLES`. Tests and
-benchmarks register with CTest. Test builds require Python and the TurboDB ORM
-SDK; required dependencies fail configuration instead of reducing the graph.
-
-SaltsUtils supplies DataBind and `salts-idlc`, the build-time generator for the
-the current wire schema. Generated sources live in the preset's build directory
-and explicitly depend on their schema and compiler.
-
-The production-qualified OS/compiler/dependency boundary is documented in
-[`docs/SUPPORTED_PLATFORMS.md`](docs/SUPPORTED_PLATFORMS.md). A platform that
-is not in that matrix may still compile, but it is not a TurboRaft 0.3.x
-release gate until hosted CI proves the same runtime and package contracts.
-
-Only the current source/SDK contract is supported; older releases and
-mixed-version peers are not maintained. The pre-1.0 source/API policy and the
-objective criteria for a future stable 1.0 C ABI are documented in
-[`docs/PRE_1_0_COMPATIBILITY.md`](docs/PRE_1_0_COMPATIBILITY.md).
-
-Operator backup, metrics, alerting, and incident evidence
-procedures are documented in
-[`docs/OPERATIONS.md`](docs/OPERATIONS.md).
-
-```powershell
-# Run inside a Visual Studio developer environment (VsDevCmd.bat).
-cmake --preset msvc-release-user
-cmake --build --preset msvc-release-user
-ctest --preset msvc-release-user --output-on-failure
-
-cmake --preset native-release-user
-cmake --build --preset native-release-user
-ctest --preset native-release-user --output-on-failure
-```
-
-#### Build with Slate
-
-Use Slate 0.1.14 or later, Ninja, and CMake for the host schema and test helpers.
-Restore the SDKs and host tools described
-above and point the root variables in [.env.example](.env.example) at those
-installations. Slate reads the declared values directly from `.env` or the
-process environment. A process value takes precedence. Set
-`TURBORAFT_RE2C_ROOT` to the root returned by the re2c package restore.
-Use SDKs and a vcpkg tree that match the selected compiler and architecture.
-The vcpkg provider also needs `pkgconf` on `PATH`.
 
 ```sh
 slate doctor --preset release
@@ -212,7 +75,7 @@ slate run --preset release --target turboraft_dsl_embed_demo
 slate test --preset tests --list
 slate test --preset tests
 slate test --preset benchmarks --label benchmark
-slate install --preset release --prefix build/slate-stage
+slate install --preset release --components dev --prefix build/slate-stage
 ```
 
 The [Slate project](slate.json) opens in the Slate VS Code extension. Select
@@ -232,22 +95,26 @@ Android also needs `ANDROID_NDK_TOOLCHAIN_DIR`.
 
 The [build graph](raft/module.json) regenerates the schema and parser outputs
 in the selected build directory. Benchmarks that read Linux process counters
-are selected only on Linux. Slate installs its build artifacts, public headers,
-node schema, and ABI contract. Use the CMake install workflow for the
-published SDK's `find_package(TurboRaft)` exports.
+are selected only on Linux. The `dev` component stages the public static
+archives, headers, node schema, callback contract, notices and package metadata.
 
-Installed public targets include:
+### Use the installed SDK
 
-- `TurboRaft::Core`
-- `TurboRaft::Service`
-- `TurboRaft::Multicore`
-- `TurboRaft::NodeConfig`
-- `TurboRaft::SnapshotReceiver`
-- `TurboRaft::SnapshotSender`
-- `TurboRaft::SnapshotManager`
-- `TurboRaft::CNet`
-- `TurboRaft::ControlPlane`
-- the text syntax and replay targets
+Set `TURBORAFT_ROOT` to the extracted SDK prefix. In the consuming Slate
+project, declare that variable and the SDK roots for the selected compiler
+under `env`. Import the companion manifest in `slate.json`:
 
-The wire schema is generated by the SaltsUtils `salts-idlc`; DataBind remains
-the schema-backed serialization layer.
+```json
+{"libraries": ["${envPath:TURBORAFT_ROOT}/share/slate/turboraft/module.json"]}
+```
+
+Select the libraries your application uses, for example
+`"private": {"deps": ["turboraft_core", "turboraft_service"]}`.
+The companion manifest refers to the separately restored upstream SDKs, so
+release archives can retain the existing dependency and licensing boundary.
+The same Slate graph supplies the installed `find_package(TurboRaft CONFIG)`
+targets for existing CMake applications. Those applications continue to import
+their upstream packages before selecting targets such as `TurboRaft::Core`.
+
+See the [supported platforms](docs/SUPPORTED_PLATFORMS.md) and the
+[operations guide](docs/OPERATIONS.md).

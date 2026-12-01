@@ -49,12 +49,12 @@ runs:
         New-Item -ItemType Directory -Path .ci/native-inputs/locks -Force | Out-Null
         foreach ($triplet in ($env:INPUT_TRIPLETS -split '\s+' | Where-Object { $_ })) {
           $lock = ".ci/native-inputs/locks/$triplet.lock.json"
-          python $cli resolve-release "cmake/dependencies/$triplet.lock.json" --output-lock $lock
+          python $cli resolve-release "dependencies/$triplet.lock.json" --output-lock $lock
           python $cli download $lock --destination .ci/native-inputs/blobs
         }
         foreach ($tool in @('re2c', 'lemon')) {
           $lock = ".ci/native-inputs/locks/$tool.lock.json"
-          Copy-Item -LiteralPath "cmake/$tool.lock.json" -Destination $lock
+          Copy-Item -LiteralPath "dependencies/$tool.lock.json" -Destination $lock
           $entry = Get-Content -Raw $lock | ConvertFrom-Json
           $file = "$($entry.source.id).$($entry.source.version).nupkg"
           gh release download "v$env:VCPKG_CACHE_VERSION" --repo qigao/vcpkg-cache --pattern $file --dir .ci/native-inputs
@@ -101,5 +101,6 @@ runs:
             '--payload', "tools/$env:INPUT_HOST_RID", '--require', "bin/$tool$extension",
             '--executable', "bin/$tool$extension", '--env-prefix', $tool.ToUpperInvariant())
           if ($tool -eq 'lemon') { $arguments += @('--require', 'share/lemon/lempar.c') }
-          python @arguments
+          $receipt = python @arguments | ConvertFrom-Json
+          if ($tool -eq 're2c') { "TURBORAFT_RE2C_ROOT=$($receipt.root)" >> $env:GITHUB_ENV }
         }

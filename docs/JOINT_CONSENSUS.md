@@ -191,5 +191,5 @@ The formal tests must verify these invariants with the selected current SDKs:
 8. Partition tests prove no two sides can commit conflicting commands during a
    transition.
 9. WAL snapshot configuration recovery and corruption rejection pass.
-10. The complete CTest suite passes, for example with
-    `ctest --preset msvc-release-user --output-on-failure` after a full build.
+10. The complete Slate test suite passes, for example with
+    `slate test --preset tests-msvc` after a full build.

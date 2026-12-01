@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
-$withVs = Join-Path $PWD 'cmake/WithVs.cmd'
+$withVs = Join-Path $PSScriptRoot 'WithVs.cmd'
 function Build-CMake {
     if ($IsWindows) { & $withVs cmake @args } else { & cmake @args }
     if ($LASTEXITCODE) { throw "cmake $args failed ($LASTEXITCODE)" }

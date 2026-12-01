@@ -24,7 +24,7 @@ Asynchronous CNet queues retain chunk bytes in managed Salts
 `mem_buffer_t` storage until successful transport admission or shutdown.
 
 The [current schema](../schema/turboraft_wire.schema) is the wire-layout fact
-source. CMake requires the installed SaltsUtils `salts-idlc` and generates one
+source. Slate requires the installed SaltsUtils `salts-idlc` and generates one
 C binding with `--lang c --binary-codec` under the build tree's `generated/wire`
 directory. Generated codecs are not checked in. See the
 [generation contract](../schema/README.md) for outputs and dependencies.

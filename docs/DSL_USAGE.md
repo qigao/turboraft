@@ -3,7 +3,7 @@
 TurboRaft 提供三套小型文本语言（DSL）：Query（只读巡检）、
 Protocol-debug（线协议帧描述与校验）、Replay（确定性仿真）。
 语法细节见 [TEXT_SYNTAX.md](TEXT_SYNTAX.md)；本文说明"怎么用"：
-CMake 链接、C API 骨架与端到端示例。
+Slate 链接、C API 骨架与端到端示例。
 
 ## 1. 能力总览
 
@@ -18,20 +18,14 @@ CMake 链接、C API 骨架与端到端示例。
 加载匹配的编译器和 SDK 环境后，构建完整工程并启用示例：
 
 ```powershell
-cmake --fresh --preset msvc-release-user -DBUILD_EXAMPLES=ON
-cmake --build --preset msvc-release-user
+slate build --preset release-msvc
 ```
 
-应用里按需链接已安装的 CMake target：
+应用导入 [SDK 清单](../README.md#use-the-installed-sdk) 后，在目标的 `module.json` 中选择所需库：
 
-```cmake
-find_package(TurboRaft CONFIG REQUIRED)
-target_link_libraries(app PRIVATE
-    TurboRaft::TextSyntax        # Query parse + generic execute
-    TurboRaft::TextQueryService  # Query 直接绑 tr_raft_service_t
-    TurboRaft::TextProtocolDebug # Protocol-debug 帧校验
-    TurboRaft::ReplayDriver      # Replay 完整驱动（tr_raft_core_*）
-)
+```json
+{"private": {"deps": ["turboraft_text_syntax", "turboraft_text_query_service",
+                      "turboraft_text_protocol_debug", "turboraft_replay_driver"]}}
 ```
 
 独立命令行工具已移除。Query、Protocol-debug 和 Replay 通过下列 C API 使用。
@@ -142,7 +136,7 @@ tr_replay_driver_destroy(driver);
 全部节点 commit >= 1，最后打印各节点状态与网络计数。运行：
 
 ```powershell
-build/msvc-release-user/bin/turboraft_dsl_embed_demo.exe
+slate run --preset release-msvc --target turboraft_dsl_embed_demo
 ```
 
 ## 5. 边界与限制

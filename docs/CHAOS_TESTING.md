@@ -79,12 +79,11 @@ current checkout.
 ## Running the real chaos test
 
 After loading the required compiler and SDK inputs, build the complete graph
-and select the test through CTest:
+and select the test through Slate test:
 
 ~~~powershell
-cmake --fresh --preset msvc-release-user
-cmake --build --preset msvc-release-user
-ctest --preset msvc-release-user -R "^turboraft\.multiprocess_chaos$" --output-on-failure
+slate build --preset tests-msvc
+slate test --preset tests-msvc --filter turboraft.multiprocess_chaos
 ~~~
 
 With no additional environment configuration, the deterministic fault
@@ -95,7 +94,7 @@ contiguous range:
 $env:TURBORAFT_CHAOS_FIRST_SEED = "17"
 $env:TURBORAFT_CHAOS_SEED_COUNT = "8"
 try {
-  ctest --preset msvc-release-user -R "^turboraft\.multiprocess_chaos$" --output-on-failure
+  slate test --preset tests-msvc --filter turboraft.multiprocess_chaos
 } finally {
   Remove-Item Env:TURBORAFT_CHAOS_FIRST_SEED -ErrorAction SilentlyContinue
   Remove-Item Env:TURBORAFT_CHAOS_SEED_COUNT -ErrorAction SilentlyContinue
@@ -114,7 +113,7 @@ values to reproduce only that seed:
 ~~~powershell
 $env:TURBORAFT_CHAOS_FIRST_SEED = "23"
 $env:TURBORAFT_CHAOS_SEED_COUNT = "1"
-ctest --preset msvc-release-user -R "^turboraft\.multiprocess_chaos$" --output-on-failure
+slate test --preset tests-msvc --filter turboraft.multiprocess_chaos
 ~~~
 
 The deterministic parent-owned network does not replace the CNet adapter and
@@ -125,19 +124,19 @@ cross-group fault isolation.
 ## Longer campaigns and evidence
 
 There is no separate scheduled extended-chaos workflow. Run a bounded seed
-range through the same CTest entry. The companion
+range through the same Slate test entry. The companion
 `turboraft.snapshot_group_isolation` test exercises the bounded group queue and
 snapshot sender/receiver, checking sibling-group progress between chunks.
 Run it through the same configured preset:
 
 ~~~powershell
-ctest --preset msvc-release-user -R "^turboraft\.snapshot_group_isolation$" --output-on-failure
+slate test --preset tests-msvc --filter turboraft.snapshot_group_isolation
 ~~~
 
 Retain exact source and dependency revisions, seed range, runner identity,
-configure/build output, CTest logs and reproduction commands with campaign
+configure/build output, Slate test logs and reproduction commands with campaign
 results. Neither a longer seed campaign nor the companion test replaces the
-transport admission tests or a full CTest run. Physical TLS authentication must
+transport admission tests or a full Slate test run. Physical TLS authentication must
 be validated with the host's actual CNet connections and deployment policy.
 
 ### Failure-to-regression policy

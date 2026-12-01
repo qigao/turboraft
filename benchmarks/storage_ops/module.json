@@ -9,7 +9,7 @@
         "defines": {
           "_POSIX_C_SOURCE": "200809L"
         },
-        "deps": ["turboraft_wal_storage"]
+        "deps": ["turboraft_build_options", "turboraft_wal_storage"]
       },
       "when": {
         "config": "benchmark",

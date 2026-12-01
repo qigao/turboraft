@@ -11,7 +11,14 @@ on:
       - '**/*.schema'
       - '**/*.re'
       - '**/*.y'
-      - 'raft/tests/**/*.py'
+      - '**/*.py'
+      - '**/module.json'
+      - 'slate.json'
+      - 'slates/**'
+      - '.github/**'
+      - 'dependencies/**'
+      - '.env.example'
+      - 'vcpkg*.json'
   pull_request:
     branches: [master]
     paths: *code
@@ -20,7 +27,13 @@ on:
     inputs:
       release_version:
         type: string
-        required: true
+        required: false
+      windows_only:
+        type: boolean
+        default: false
+      native_inputs_prepared:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -36,13 +49,22 @@ concurrency:
 jobs:
   inputs:
     runs-on: ubuntu-24.04
+    outputs:
+      profiles: ${{ steps.profiles.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/load-upstream
+      - id: profiles
+        shell: bash
+        env:
+          WINDOWS_ONLY: ${{ inputs.windows_only }}
+        run: |
+          echo "matrix=$(jq -c '[.[] | select(env.WINDOWS_ONLY != "true" or .host == "windows-x64")]' .github/ci/native-profiles.json)" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/setup-native-inputs
+        if: ${{ !inputs.native_inputs_prepared }}
         with:
           operation: prepare
-          triplets: x64-linux arm64-linux arm64-osx x64-windows
+          triplets: ${{ inputs.windows_only && 'x64-windows' || 'x64-linux arm64-linux arm64-osx x64-windows' }}
           token: ${{ github.token }}
 
   native:
@@ -53,14 +75,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {name: linux-gcc-x64, runner: ubuntu-24.04, host: linux-x64, triplet: x64-linux, sdk: linux-gcc-x64, cnet: linux-gcc-x64, preset: gcc-release-user}
-          - {name: linux-clang-arm64, runner: ubuntu-24.04-arm, host: linux-arm64, triplet: arm64-linux, sdk: linux-clang-arm64, cnet: linux-arm64, preset: llvm-native-release-user}
-          - {name: linux-clang-x64-asan-ubsan, runner: ubuntu-24.04, host: linux-x64, triplet: x64-linux, sdk: linux-clang-x64, cnet: linux-x64-asan-ubsan, preset: llvm-native-asan-ubsan-user}
-          - {name: linux-clang-x64-tsan, runner: ubuntu-24.04, host: linux-x64, triplet: x64-linux, sdk: linux-clang-x64-tsan, cnet: linux-x64-tsan, preset: llvm-native-tsan-user}
-          - {name: macos-clang-arm64, runner: macos-15, host: macos-arm64, triplet: arm64-osx, sdk: macos-clang-arm64, cnet: macos-arm64, preset: llvm-native-release-user}
-          - {name: windows-msvc-x64, runner: windows-2025, host: windows-x64, triplet: x64-windows, sdk: windows-msvc-x64, cnet: windows-msvc-x64, preset: msvc-release-user}
+        include: ${{ fromJSON(needs.inputs.outputs.profiles) }}
     env:
+      SLATE_PRESET: ci-${{ matrix.name }}
       NATIVE_PRESET: ${{ matrix.preset }}
       CMAKE_BUILD_PARALLEL_LEVEL: 3
     defaults:
@@ -95,7 +112,7 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ninja-build clang pkg-config libpipewire-0.3-dev libx11-dev libxext-dev
+          sudo apt-get install -y --no-install-recommends ninja-build clang pkgconf libpipewire-0.3-dev libx11-dev libxext-dev
       - name: Locate MSVC
         if: runner.os == 'Windows'
         run: |
@@ -106,7 +123,7 @@ jobs:
       - name: Install macOS tools for the libpq port
         if: runner.os == 'macOS'
         shell: bash
-        run: brew install autoconf automake libtool
+        run: brew install autoconf automake libtool pkgconf
       - uses: ./.ci/vcpkg-cache/.github/actions/setup-vcpkg-curl-cache
         if: runner.os != 'Linux'
         with:
@@ -124,7 +141,7 @@ jobs:
         run: |
           $common = @('--classic', "--triplet=$env:VCPKG_TARGET_TRIPLET", "--x-install-root=$env:VCPKG_INSTALLED_DIR")
           if ($IsWindows) {
-            & ./cmake/WithVs.cmd "$env:VCPKG_ROOT/vcpkg.exe" install scintilla lexilla --overlay-ports=build/upstream/turbodb/app/vcpkg-ports @common
+            & ./.github/ci/WithVs.cmd "$env:VCPKG_ROOT/vcpkg.exe" install scintilla lexilla --overlay-ports=build/upstream/turbodb/app/vcpkg-ports @common
           } else {
             & "$env:VCPKG_ROOT/vcpkg" install 'libpq[core,zstd]' "--overlay-ports=$env:VCPKG_CACHE_REPOSITORY_ROOT/ports/libpq" @common
           }
@@ -134,33 +151,39 @@ jobs:
           compiler: ${{ matrix.sdk }}
           configuration: ${{ matrix.preset }}
           profile: ${{ matrix.name }}
+      - name: Install Slate
+        uses: qigao/salts-base/.github/actions/setup-slate@922d94e34d6872db77b6dff3ff40f1f2562eeaa8
+        with:
+          version: '0.1.21'
+          rid: ${{ matrix.host }}
       - name: Build CHttp and the TurboDB test SDK
         run: ./.github/ci/build-upstream.ps1
-      - name: Configure and build the complete graph
+      - name: Select restored MSVC inputs
+        if: runner.os == 'Windows'
         run: |
-          if ($IsWindows) { ./cmake/WithVs.cmd cmake --fresh --preset "ci-$env:NATIVE_PRESET" }
-          else { cmake --fresh --preset "ci-$env:NATIVE_PRESET" }
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          if ($IsWindows) { ./cmake/WithVs.cmd cmake --build --preset "ci-$env:NATIVE_PRESET" }
-          else { cmake --build --preset "ci-$env:NATIVE_PRESET" }
-          exit $LASTEXITCODE
-      - name: Run formal CTests
-        run: ctest --preset "ci-$env:NATIVE_PRESET" --output-on-failure --no-tests=error --output-junit ctest.xml
-      - name: Install SDK
+          # vcpkg-cache installs the verified pkgconf binary as pkg-config.exe.
+          $bin = New-Item -ItemType Directory -Path build/tools/pkgconf
+          Copy-Item -LiteralPath $env:PKG_CONFIG -Destination "$($bin.FullName)/pkgconf.exe"
+          $bin.FullName >> $env:GITHUB_PATH
+          foreach ($key in 'VCPKG_INSTALLED_DIR','SALTS_BASE_ROOT','CMETA_ROOT','SALTS_UTILS_ROOT','SALTS_CNET_ROOT','CHTTP_ROOT','TURBODB_ROOT') {
+            "TURBORAFT_MSVC_$key=$([Environment]::GetEnvironmentVariable($key))" >> $env:GITHUB_ENV
+          }
+      - name: Build, test and install the native SDK
         run: |
-          if ($IsWindows) { ./cmake/WithVs.cmd cmake --build --preset "install-ci-$env:NATIVE_PRESET" }
-          else { cmake --build --preset "install-ci-$env:NATIVE_PRESET" }
-          exit $LASTEXITCODE
+          if ($IsWindows) {
+            & ./.github/ci/WithVs.cmd pwsh -NoProfile -File .github/ci/qualify-native.ps1 -Preset $env:SLATE_PRESET
+            exit $LASTEXITCODE
+          }
+          & ./.github/ci/qualify-native.ps1 -Preset $env:SLATE_PRESET
       - name: Archive the tested Release SDK
         if: inputs.release_version && endsWith(matrix.preset, '-release-user')
         env:
           RELEASE_VERSION: ${{ inputs.release_version }}
           SDK_PROFILE: ${{ matrix.name }}
         run: |
-          $build = "build/ci-$env:NATIVE_PRESET"
-          $version = (Select-String -LiteralPath "$build/CMakeCache.txt" -Pattern '^CMAKE_PROJECT_VERSION:STATIC=(.+)$').Matches.Groups[1].Value
-          if ($version -cne $env:RELEASE_VERSION) { throw "CMake project version $version differs from release $env:RELEASE_VERSION" }
-          tar -czf "turboraft-$version-$env:SDK_PROFILE.tar.gz" -C "$build/stage" . -C "$env:GITHUB_WORKSPACE" LICENSE NOTICE THIRD_PARTY_NOTICES.md
+          $version = (Get-Content -Raw slate.json | ConvertFrom-Json).version
+          if ($version -cne $env:RELEASE_VERSION) { throw "Slate project version $version differs from release $env:RELEASE_VERSION" }
+          tar -czf "turboraft-$version-$env:SDK_PROFILE.tar.gz" -C build/ci/stage .
       - uses: actions/upload-artifact@v4
         if: inputs.release_version && endsWith(matrix.preset, '-release-user')
         with:
@@ -172,6 +195,5 @@ jobs:
         if: always()
         with:
           name: ${{ matrix.name }}-diagnostics
-          path: |
-            build/ci-${{ matrix.preset }}/Testing/Temporary
-            build/ci-${{ matrix.preset }}/ctest.xml
+          path: build/ci/tests.log
+          if-no-files-found: ignore

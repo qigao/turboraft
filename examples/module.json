@@ -6,7 +6,7 @@
         "files": ["dsl_embed_demo.c"]
       },
       "private": {
-        "deps": ["turboraft_text_syntax", "turboraft_replay_driver"]
+        "deps": ["turboraft_build_options", "turboraft_text_syntax", "turboraft_replay_driver"]
       }
     },
     "turboraft_multicore_node": {
@@ -15,7 +15,7 @@
         "files": ["multicore_node.c"]
       },
       "private": {
-        "deps": ["turboraft_node_config", "turboraft_wal_storage"]
+        "deps": ["turboraft_build_options", "turboraft_node_config", "turboraft_wal_storage"]
       }
     }
   }

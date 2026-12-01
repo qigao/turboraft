@@ -784,11 +784,64 @@
     },
     "turbodb_orm": {
       "kind": "prebuilt",
+      "when": {"config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"]},
       "public": {
         "deps": ["saltsbase_core", "cmeta_cflow"]
       },
       "runtimeDeps": ["saltsutils_databind"],
       "variants": [
+        {
+          "when": {
+            "driver": "msvc"
+          },
+          "preTasks": [
+            {
+              "name": "orm",
+              "tool": "python",
+              "inputs": [
+                "$root/slates/check_sdk_versions.py",
+                "${envPath:TURBORAFT_MSVC_TURBODB_ROOT}/lib/cmake/TurboDB/TurboDBConfigVersion.cmake"
+              ],
+              "outputs": [
+                "$builddir/sdk-checks/orm.stamp"
+              ],
+              "args": [
+                "$root/slates/check_sdk_versions.py",
+                "$builddir/sdk-checks/orm.stamp",
+                "${envPath:TURBORAFT_MSVC_TURBODB_ROOT}/lib/cmake/TurboDB/TurboDBConfigVersion.cmake",
+                "${env:TURBODB_VERSION}"
+              ]
+            }
+          ]
+        },
+        {
+          "when": {
+            "driver": [
+              "llvm-mingw",
+              "gcc",
+              "clang"
+            ]
+          },
+          "preTasks": [
+            {
+              "name": "orm",
+              "tool": "python",
+              "inputs": [
+                "$root/slates/check_sdk_versions.py",
+                "${envPath:TURBODB_ROOT}/lib/cmake/TurboDB/TurboDBConfigVersion.cmake"
+              ],
+              "outputs": [
+                "$builddir/sdk-checks/orm.stamp"
+              ],
+              "args": [
+                "$root/slates/check_sdk_versions.py",
+                "$builddir/sdk-checks/orm.stamp",
+                "${envPath:TURBODB_ROOT}/lib/cmake/TurboDB/TurboDBConfigVersion.cmake",
+                "${env:TURBODB_VERSION}"
+              ]
+            }
+          ]
+        },
         {
           "when": {
             "os": "windows",
@@ -864,6 +917,7 @@
       "kind": "external",
       "testOnly": true,
       "when": {
+        "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],
         "os": "windows",
         "native": true
       },

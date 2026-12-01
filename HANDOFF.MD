@@ -237,3 +237,10 @@
   在提交 `636adb4` 上完成全部构建和安装。Linux 四项配置各通过 64 项
   CTest，macOS arm64 和 Windows x64 各通过 60 项。本地 Windows
   LLVM-MinGW 的两个 SQLite 恢复测试也通过。
+
+## Slate 构建与 SDK 导入
+
+- Windows CI 的 vcpkg-cache 把已校验的 pkgconf 安装为 `pkg-config.exe`，而 Slate 0.1.21 按 `pkgconf` 查找。CI 从恢复步骤导出的 `PKG_CONFIG` 复制同一二进制为 `pkgconf.exe`，并将其目录加入后续步骤的 PATH。
+- 本机并行构建时曾在 Slate 启动 `VsDevCmd.bat` 的探测阶段超时。先打开同一工具链的 x64 Developer Command Prompt，再执行原 preset 即可使用已初始化的环境。Windows CI 通过 `WithVs.cmd` 为整轮 Slate 构建、测试和安装初始化一次该环境。
+- 发布的静态 SDK 继续由使用方选择上游 SDK。用 `slate install --preset release --components dev --prefix <prefix>` 安装后，Slate 项目从 `share/slate/turboraft/module.json` 导入。清单内的上游目标使用独立名称，避免与下游已声明的 CMeta 等目标重名。既有 CMake 项目继续通过 `find_package(TurboRaft CONFIG)` 导入。
+- 使用 Flowie 提交 `d58cfd2` 的正式 `test_flowie_cluster_publish_stream` 验证同一 LLVM-MinGW 安装包。通过 Slate 清单和 CMake 精确版本导入各运行一次，均通过。TurboRaft 在 Windows LLVM-MinGW 和 MSVC 上的正式测试各 60/60 通过。

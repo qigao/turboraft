@@ -13,23 +13,32 @@ def sha256(path):
 
 version = os.environ["RELEASE_VERSION"]
 dist = Path("dist")
+modules = json.loads(Path("raft/module.json").read_bytes())["targets"]
+libraries = [name for name, module in modules.items()
+             if module["kind"] == "static" and not module.get("testOnly")]
 sdks = []
 checksums = []
 for profile in ("linux-gcc-x64", "linux-clang-arm64", "macos-clang-arm64", "windows-msvc-x64"):
     path = dist / f"turboraft-{version}-{profile}.tar.gz"
-    core = "turboraft_core.lib" if profile == "windows-msvc-x64" else "libturboraft_core.a"
     required = {
-        "include/turboraft/raft_core.h", f"lib/{core}",
+        "include/turboraft/raft_core.h",
         "lib/cmake/TurboRaft/TurboRaftConfig.cmake",
         "lib/cmake/TurboRaft/TurboRaftConfigVersion.cmake",
-        "lib/cmake/TurboRaft/TurboRaftTargets-release.cmake",
+        "share/slate/turboraft/module.json",
         "share/turboraft/schema/turboraft_node.schema",
         "share/turboraft/abi/PUBLIC_CALLBACK_CONTRACTS.json",
         "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md",
     }
     with tarfile.open(path, "r:gz") as archive:
-        files = {entry.name.removeprefix("./") for entry in archive if entry.isfile() and entry.size}
-    if missing := required - files:
+        files = {entry.name.removeprefix("./"): entry for entry in archive if entry.isfile() and entry.size}
+        manifest = files["share/slate/turboraft/module.json"]
+        targets = json.load(archive.extractfile(manifest))["targets"]
+        for name in libraries:
+            library = f"{name}.lib" if profile == "windows-msvc-x64" else f"lib{name}.a"
+            required.add(f"lib/{library}")
+            if targets[name]["public"]["libs"] != [f"../../../lib/{library}"]:
+                raise ValueError(f"{path}: incorrect import for {name}")
+    if missing := required - files.keys():
         raise ValueError(f"{path}: missing SDK files {sorted(missing)}")
     digest = sha256(path)
     sdks.append({"profile": profile, "asset": path.name, "size": path.stat().st_size, "sha256": digest})

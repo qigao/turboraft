@@ -23,7 +23,7 @@ static int app_run(const char *program, const char *mode, const char *path,
     process_options_init(&options);
     options.program = program;
     options.args = args;
-    options.flags = 0; /* Inherit CTest output for child loader and ORM errors. */
+    options.flags = 0; /* Inherit test-runner output for child loader and ORM errors. */
     options.timeout_ms = 10000U;
     status = process_spawn(&options, &process);
     if (status != SALTS_OK) {
