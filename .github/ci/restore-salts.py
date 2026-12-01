@@ -20,12 +20,32 @@ def fetch(release, name):
     return path, digest
 
 
+def qualify_producer(repo, manifest, manifest_digest, profile, sdk_digest):
+    if (repo, manifest["version"]) == ("salts-cnet", "0.1.16"):
+        receipt = json.loads(Path(__file__).with_name("salts-cnet-0.1.16.json").read_bytes())
+        if manifest_digest != receipt["manifest_sha256"]:
+            raise ValueError("salts-cnet: manifest differs from the qualified release")
+        record = receipt["profiles"].get(profile)
+        if not record or sdk_digest != record["sha256"]:
+            raise ValueError(f"salts-cnet: unqualified archive for {profile}")
+        if api(repo, "git/commits/" + manifest["commit"])["tree"]["sha"] != manifest["tree"]:
+            raise ValueError("salts-cnet: tagged source tree differs from qualified manifest")
+        print(f"salts-cnet: using v0.3.2 qualification {receipt['run']}/job/{record['job']}", flush=True)
+        return
+    camel = repo in ("salts-base", "cmeta")
+    run_id = manifest["ci"]["runId"] if camel else manifest["producer_run"]
+    run = api(repo, f"actions/runs/{run_id}")
+    tree = manifest["sourceTree"] if camel else manifest["tree"]
+    if run["conclusion"] != "success" or api(repo, "git/commits/" + run["head_sha"])["tree"]["sha"] != tree:
+        raise ValueError(f"{repo}: SDK producer did not qualify this source tree")
+
+
 def restore(repo, key, profile):
     version = os.environ[key + "_VERSION"]
     release = api(repo, "releases/tags/v" + version)
     if release["draft"] or release["prerelease"] or release["tag_name"] != "v" + version:
         raise ValueError(f"{repo}: expected stable release {version}")
-    metadata, _ = fetch(release, f"{repo}-{version}-manifest.json")
+    metadata, manifest_digest = fetch(release, f"{repo}-{version}-manifest.json")
     manifest = json.loads(metadata.read_bytes())
     camel = repo in ("salts-base", "cmeta")
     identity = "https://github.com/qigao/" + repo if camel else "qigao/" + repo
@@ -36,13 +56,9 @@ def restore(repo, key, profile):
         ref = api(repo, "git/tags/" + ref["sha"])["object"]
     if ref["sha"] != manifest["commit"]:
         raise ValueError(f"{repo}: release tag differs from the manifest commit")
-    run_id = manifest["ci"]["runId"] if camel else manifest["producer_run"]
-    run = api(repo, f"actions/runs/{run_id}")
-    tree = manifest["sourceTree"] if camel else manifest["tree"]
-    if run["conclusion"] != "success" or api(repo, "git/commits/" + run["head_sha"])["tree"]["sha"] != tree:
-        raise ValueError(f"{repo}: SDK producer did not qualify this source tree")
     selector, filename = ("platform", "file") if camel else ("profile", "asset")
     sdk, = (entry for entry in manifest["sdks"] if entry[selector] == profile)
+    qualify_producer(repo, manifest, manifest_digest, profile, sdk["sha256"])
     cache = os.environ["VCPKG_CACHE_VERSION"]
     base = os.environ["SALTS_BASE_VERSION"]
     if repo == "salts-base":

@@ -64,6 +64,13 @@ Each native job verifies the selected Salts release manifests, producer revision
 and SDK archive digests, builds the selected CHttp and TurboDB tags against
 those SDKs, and uses Slate to build TurboRaft, run the formal tests and install the SDK.
 
+The producer run for SaltsCNet 0.1.16 returns HTTP 404. For this version the
+restore step uses the six successful archive checks from the TurboRaft v0.3.2
+release. Each entry pins a profile and its archive SHA-256. Restore also verifies
+the exact release manifest digest, current tag and source tree, dependency
+versions, and the downloaded asset. Remove the receipt and its version-specific
+check when upgrading SaltsCNet. [Qualification records](../.github/ci/salts-cnet-0.1.16.json)
+
 ## Local build and test
 
 ```sh

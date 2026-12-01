@@ -54,6 +54,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/load-upstream
+      - name: Test upstream producer qualification
+        run: python3 .github/ci/test_restore_salts.py
       - id: profiles
         shell: bash
         env:

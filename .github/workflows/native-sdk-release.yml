@@ -3,10 +3,6 @@ name: TurboRaft native SDK release
 on:
   push:
     branches: [master]
-    paths:
-      - "slate.json"
-      - "vcpkg.json"
-      - ".github/workflows/native-sdk-release.yml"
     tags:
       - "v*"
 
