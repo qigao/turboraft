@@ -83,6 +83,10 @@ Linux x64 Release uses `tests --compiler gcc`. Select `benchmarks` and
 `--label benchmark` to run the platform's benchmarks. Examples are included
 in the release graph.
 
+Slate passes static archive arguments in response files. Linux GCC uses GNU
+`ar`. Clang builds on Linux and macOS require `llvm-ar` on PATH. The macOS CI
+toolchain selects Homebrew's `llvm-ar` directly and compiles with Apple Clang.
+
 ## Native SDK packaging
 
 The [release workflow](../.github/workflows/native-sdk-release.yml) runs the
