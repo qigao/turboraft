@@ -18,6 +18,10 @@
       }
     },
     {
+      "when": {"os": "linux"},
+      "public": {"linkFlags": ["-Wl,--disable-new-dtags"]}
+    },
+    {
       "when": {"os": "linux", "driver": "gcc"},
       "public": {
         "flags": ["-fstack-clash-protection"],

@@ -245,3 +245,4 @@
 - 发布的静态 SDK 继续由使用方选择上游 SDK。用 `slate install --preset release --components dev --prefix <prefix>` 安装后，Slate 项目从 `share/slate/turboraft/module.json` 导入。清单内的上游目标使用独立名称，避免与下游已声明的 CMeta 等目标重名。既有 CMake 项目继续通过 `find_package(TurboRaft CONFIG)` 导入。
 - 使用 Flowie 提交 `d58cfd2` 的正式 `test_flowie_cluster_publish_stream` 验证同一 LLVM-MinGW 安装包。通过 Slate 清单和 CMake 精确版本导入各运行一次，均通过。TurboRaft 在 Windows LLVM-MinGW 和 MSVC 上的正式测试各 60/60 通过。
 - SaltsCNet 0.1.16 清单中的 producer run `44213515721` 返回 HTTP 404。已逐项核对 TurboRaft v0.3.2 六个成功任务记录的归档摘要与当前官方清单。该版本使用固定清单及六份归档摘要，后续版本须校验自己的 producer run。历史作业链接和升级时的清理要求见[平台说明](docs/SUPPORTED_PLATFORMS.md)。
+- Linux 链接上游预编译库时，ORM、CNet 和 CHttp App 的间接共享库分别来自 DataBind、Crypto 和 Jinja。Slate 的 `runtimeDeps` 会把它们复制到构建目录的 `lib`，但 Clang 链接还需要显式的私有依赖。Linux 可执行文件使用相对 `DT_RPATH`，让加载器在启动子进程或加载插件时也能从同一目录找到间接依赖。

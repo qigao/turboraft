@@ -584,6 +584,10 @@
       "runtimeDeps": ["saltscnet_crypto"],
       "variants": [
         {
+          "when": {"os": "linux"},
+          "private": {"deps": ["saltscnet_crypto"]}
+        },
+        {
           "when": {
             "os": "windows",
             "driver": "llvm-mingw"
@@ -739,6 +743,10 @@
       "runtimeDeps": ["saltsutils_jinja_cmeta"],
       "variants": [
         {
+          "when": {"os": "linux"},
+          "private": {"deps": ["saltsutils_jinja_cmeta"]}
+        },
+        {
           "when": {
             "os": "windows",
             "driver": "llvm-mingw"
@@ -790,6 +798,10 @@
       },
       "runtimeDeps": ["saltsutils_databind"],
       "variants": [
+        {
+          "when": {"os": "linux"},
+          "private": {"deps": ["saltsutils_databind"]}
+        },
         {
           "when": {
             "driver": "msvc"
