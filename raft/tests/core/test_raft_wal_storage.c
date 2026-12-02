@@ -151,7 +151,7 @@ spec("raft segmented WAL storage")
         directory = NULL;
     }
 
-    it("stores an FSM snapshot and retains the matching suffix")
+    it("reopens a replacement FSM snapshot with its matching suffix")
     {
         const tr_raft_conf_t configuration = {
             TR_RAFT_CONF_FINAL, 7U, 1U,
@@ -178,8 +178,18 @@ spec("raft segmented WAL storage")
                      SALTS_OK);
         check_equal(adapter.commit(adapter.context), SALTS_OK);
         check_equal(tr_raft_wal_storage_store_snapshot(
+                         storage, 1U, 1U, &configuration,
+                         snapshot, 1U), SALTS_OK);
+        check_equal(tr_raft_wal_storage_store_snapshot(
                          storage, 2U, 2U, &configuration,
                          snapshot, sizeof(snapshot)), SALTS_OK);
+        wal_test_path(snapshot_path, sizeof(snapshot_path), prefix,
+                      ".snapshot.1.1");
+        check_not_equal(fs_access(snapshot_path, SALTS_FS_ACCESS_EXISTS),
+                        SALTS_OK);
+        check_equal(tr_raft_wal_storage_close(storage), SALTS_OK);
+        config.create_if_missing = false;
+        check_equal(tr_raft_wal_storage_open(&config, &storage), SALTS_OK);
         memset(&recovery, 0, sizeof(recovery));
         check_equal(tr_raft_wal_storage_load(storage, &recovery), SALTS_OK);
         check_equal(recovery.snapshot_index, 2U);
@@ -200,7 +210,17 @@ spec("raft segmented WAL storage")
         check_equal(tr_raft_wal_storage_close(storage), SALTS_OK);
         snprintf(snapshot_path, sizeof(snapshot_path), "%s.snapshot.2.2",
                  prefix);
+        {
+            fs_buf_t image = {0};
+            check_equal(fs_read_file(snapshot_path, &image), SALTS_OK);
+            check(image.len >= sizeof(snapshot));
+            image.base[image.len - 1U] ^= 1;
+            check_equal(fs_write_file(snapshot_path, &image), SALTS_OK);
+            fs_buf_free(&image);
+            check_equal(tr_raft_wal_storage_open(&config, &storage), SALTS_EPROTO);
+        }
         check_equal(tt_remove_file(snapshot_path), 0);
+        check_equal(tr_raft_wal_storage_open(&config, &storage), SALTS_EPROTO);
     }
 
     it("installs a remote FSM snapshot as the new recovery baseline")
@@ -238,10 +258,36 @@ spec("raft segmented WAL storage")
             check_equal(recovered, snapshot, sizeof(snapshot));
         }
         tr_raft_wal_recovery_destroy(&recovery);
+        {
+            tr_raft_storage_t adapter;
+            tr_raft_entry_t entries[] = {
+                wal_test_entry(10U, 7U, 10U, "ten"),
+                wal_test_entry(11U, 7U, 11U, "eleven")};
+            check_equal(tr_raft_wal_storage_bind(storage, &adapter), SALTS_OK);
+            check_equal(adapter.begin(adapter.context), SALTS_OK);
+            check_equal(adapter.append_log(adapter.context, entries, 2U), SALTS_OK);
+            check_equal(adapter.commit(adapter.context), SALTS_OK);
+        }
+        check_equal(tr_raft_wal_storage_install_snapshot(
+                        storage, 8U, 10U, 7U, &configuration,
+                        snapshot, 1U), SALTS_OK);
         check_equal(tr_raft_wal_storage_close(storage), SALTS_OK);
-        snprintf(snapshot_path, sizeof(snapshot_path), "%s.snapshot.9.6",
-                 prefix);
-        check_equal(tt_remove_file(snapshot_path), 0);
+        check_equal(tr_raft_wal_storage_open(&config, &storage), SALTS_OK);
+        check_equal(tr_raft_wal_storage_load(storage, &recovery), SALTS_OK);
+        check_equal(recovery.term, 8U);
+        check_equal(recovery.snapshot_index, 10U);
+        check_equal(recovery.commit_index, 10U);
+        check_equal(recovery.entry_count, 1U);
+        check_equal(recovery.entries[0].command_id, 11U);
+        {
+            uint8_t recovered;
+            check_equal(wal_read_recovered_snapshot(&recovery, &recovered, 1U), SALTS_OK);
+            check_equal(recovered, snapshot[0]);
+        }
+        tr_raft_wal_recovery_destroy(&recovery);
+        check_equal(tr_raft_wal_storage_close(storage), SALTS_OK);
+        wal_test_path(snapshot_path, sizeof(snapshot_path), prefix, ".snapshot.9.6");
+        check_not_equal(fs_access(snapshot_path, SALTS_FS_ACCESS_EXISTS), SALTS_OK);
     }
 
     it("stores and recovers a database-scale snapshot as a bounded source")

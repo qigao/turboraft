@@ -1269,9 +1269,16 @@ static int tr_wal_rollback(void *context)
     return storage->faulted ? SALTS_EIO : SALTS_OK;
 }
 
+typedef struct tr_wal_snapshot_verification {
+    uint64_t checksum;
+    uint8_t digest[TR_RAFT_WIRE_SNAPSHOT_DIGEST_SIZE];
+    size_t digest_size;
+} tr_wal_snapshot_verification_t;
+
 static int tr_wal_apply_payload(tr_raft_wal_storage_t *storage,
                                 const uint8_t *payload, size_t payload_size,
                                 tr_raft_wal_recovery_t *recovery,
+                                tr_wal_snapshot_verification_t *snapshot,
                                 size_t max_log_entries)
 {
     size_t offset = 0U;
@@ -1347,7 +1354,6 @@ static int tr_wal_apply_payload(tr_raft_wal_storage_t *storage,
             tr_raft_node_id_t voted_for;
             uint32_t configuration_size;
             uint32_t digest_size;
-            const uint8_t *snapshot_digest = NULL;
             size_t suffix_offset = 0U;
             size_t suffix_count = 0U;
             int result;
@@ -1376,9 +1382,6 @@ static int tr_wal_apply_payload(tr_raft_wal_storage_t *storage,
                  commit_index > recovery->snapshot_index +
                                     recovery->entry_count))
                 return SALTS_EPROTO;
-            if (digest_size != 0U) {
-                snapshot_digest = data + 64U + configuration_size;
-            }
             if (snapshot_index > recovery->snapshot_index &&
                 snapshot_index <= recovery->snapshot_index +
                                       recovery->entry_count) {
@@ -1397,12 +1400,6 @@ static int tr_wal_apply_payload(tr_raft_wal_storage_t *storage,
                         recovery->entries + suffix_offset,
                         suffix_count * sizeof(recovery->entries[0]));
             recovery->entry_count = suffix_count;
-            if (recovery->snapshot_source.release != NULL) {
-                recovery->snapshot_source.release(
-                    recovery->snapshot_source.context);
-            }
-            memset(&recovery->snapshot_source, 0,
-                   sizeof(recovery->snapshot_source));
             recovery->snapshot_index = snapshot_index;
             recovery->snapshot_term = snapshot_term;
             recovery->snapshot_size = snapshot_size;
@@ -1410,10 +1407,9 @@ static int tr_wal_apply_payload(tr_raft_wal_storage_t *storage,
             recovery->voted_for = voted_for;
             recovery->term = leader_term;
             recovery->commit_index = commit_index;
-            result = tr_wal_read_snapshot_file(
-                storage, recovery, snapshot_checksum,
-                snapshot_digest, digest_size);
-            if (result != SALTS_OK) return result;
+            snapshot->checksum = snapshot_checksum;
+            snapshot->digest_size = digest_size;
+            memcpy(snapshot->digest, data + 64U + configuration_size, digest_size);
         } else {
             return SALTS_EPROTO;
         }
@@ -1425,6 +1421,7 @@ static int tr_wal_apply_payload(tr_raft_wal_storage_t *storage,
 static int tr_wal_replay_segment(tr_raft_wal_storage_t *storage,
                                  uint64_t sequence, int is_first, int is_last,
                                  tr_raft_wal_recovery_t *recovery,
+                                 tr_wal_snapshot_verification_t *snapshot,
                                  uint64_t *last_transaction_id,
                                  uint64_t *out_valid_size)
 {
@@ -1501,7 +1498,7 @@ static int tr_wal_replay_segment(tr_raft_wal_storage_t *storage,
             break;
         }
         result = tr_wal_apply_payload(storage, frame + sizeof(header),
-                                      (size_t)payload_size, recovery,
+                                      (size_t)payload_size, recovery, snapshot,
                                       storage->max_log_entries);
         if (result != SALTS_OK) break;
         if (is_first && offset == TR_WAL_SEGMENT_HEADER_SIZE &&
@@ -1528,6 +1525,7 @@ static int tr_wal_replay(tr_raft_wal_storage_t *storage,
     uint64_t first_segment = 0U;
     uint64_t last_segment = 0U;
     uint64_t sequence;
+    tr_wal_snapshot_verification_t snapshot = {0};
     char path[SALTS_FS_MAX_PATH];
     int manifest_present = 0;
     int result;
@@ -1617,7 +1615,7 @@ static int tr_wal_replay(tr_raft_wal_storage_t *storage,
         }
         result = tr_wal_replay_segment(
             storage, sequence, sequence == first_segment,
-            sequence == last_segment, recovery,
+            sequence == last_segment, recovery, &snapshot,
             out_last_transaction_id, out_valid_size);
         if (result != SALTS_OK) {
             goto fail;
@@ -1628,6 +1626,15 @@ static int tr_wal_replay(tr_raft_wal_storage_t *storage,
         ++sequence;
     }
 
+    /* A live segment can reference a superseded image that has been
+     * unlinked. Only the last committed snapshot supplies recovery bytes. */
+    if (recovery->snapshot_index != 0U) {
+        result = tr_wal_read_snapshot_file(storage, recovery, snapshot.checksum,
+                                           snapshot.digest, snapshot.digest_size);
+        if (result != SALTS_OK) {
+            goto fail;
+        }
+    }
     *out_first_segment = first_segment;
     *out_last_segment = last_segment;
     *out_manifest_present = manifest_present;
