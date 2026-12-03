@@ -254,6 +254,19 @@
 - 升级前的 CHttp 0.1.2 缺少 Linux arm64 和 ASan + UBSan 发布包。TurboDB 0.1.2 发布包使用 CMeta 0.1.7、SaltsUtils 0.1.5 和 SaltsCNet 0.1.15，当时由 CI 从标签源码构建匹配当前依赖的 SDK。
 - Windows x64 的 `tests` 和 `tests-msvc` 各通过 60 项正式测试。两套 `slate install --components dev` 产物各包含 16 个公开静态库，打包后均可从归档根读取 Slate 清单和其引用的库。
 
+## SaltsBase 0.1.17 SDK 迁移
+
+- SaltsUtils 0.1.16 的 Jinja SDK 使用 `jinja` 库，并依赖 Base 的
+  `unicode` 运行库。节点配置通过 `DataBindObject` 保留严格 JSON
+  标量校验和未知字段拒绝。配置存活期间，DataBind 对象拥有借用的路径字符串。
+- CNet 0.1.29 发布归档覆盖普通和 TSAN 规格。ASan/UBSan 规格从发布清单
+  与生产者 CI 共同确认的提交构建，使用 CNet 自己的 `asan-ubsan` preset。
+  Linux ARM64、ASan/UBSan、TSAN 和 Windows MSVC 已通过
+  [TurboRaft CI](https://github.com/qigao/turboraft/actions/runs/47112844927)。
+- Slate 0.1.21 的归档命令会向 GNU `gcc-ar` 传入不兼容的响应文件参数。
+  TurboDB 0.1.12 的 GCC 工具链显式使用 `llvm-ar`，对应的 Linux GCC
+  SDK 作业已通过 [TurboDB CI](https://github.com/qigao/turbodb/actions/runs/47114615715)。
+
 ## CHttp 0.2.0 与 TurboDB 0.1.10
 
 - 两个发布包使用的 SaltsUtils / SaltsCNet 版本分别为 0.1.11 / 0.1.25 和 0.1.12 / 0.1.22，并且都未发布 MSVC 和 sanitizer SDK。按 CI lane 从标签源码安装，统一使用该轮恢复的 Salts SDK。上游 Slate 清单使用 0.1.21 的 `prebuilt` 语法，所以 CI 先运行 0.1.21，再切换到 TurboRaft 的 0.1.25。
