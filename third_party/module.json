@@ -399,9 +399,84 @@
         }
       ]
     },
+    "saltsbase_parser_regex": {
+      "variants": [
+        {
+          "when": {
+            "driver": "llvm-mingw",
+            "os": "windows"
+          },
+          "provider": {
+            "root": "${envPath:SALTS_BASE_ROOT}"
+          },
+          "public": {
+            "libs": [
+              "lib/libsalts_parser_regex.dll.a"
+            ]
+          },
+          "runtimeBins": [
+            "bin/libsalts_parser_regex.dll",
+            "bin/libpcre2-8.dll"
+          ]
+        },
+        {
+          "when": {
+            "driver": "msvc",
+            "os": "windows"
+          },
+          "provider": {
+            "root": "${envPath:TURBORAFT_MSVC_SALTS_BASE_ROOT}"
+          },
+          "public": {
+            "libs": [
+              "lib/salts_parser_regex.lib"
+            ]
+          },
+          "runtimeBins": [
+            "bin/libsalts_parser_regex.dll",
+            "bin/pcre2-8.dll"
+          ]
+        },
+        {
+          "when": {
+            "os": [
+              "linux",
+              "android"
+            ]
+          },
+          "provider": {
+            "root": "${envPath:SALTS_BASE_ROOT}"
+          },
+          "public": {
+            "libs": [
+              "lib/libsalts_parser_regex.so"
+            ]
+          },
+          "runtimeBins": [
+            "lib/libsalts_parser_regex.so"
+          ]
+        },
+        {
+          "when": {
+            "os": "macos"
+          },
+          "provider": {
+            "root": "${envPath:SALTS_BASE_ROOT}"
+          },
+          "public": {
+            "libs": [
+              "lib/libsalts_parser_regex.dylib"
+            ]
+          },
+          "runtimeBins": [
+            "lib/libsalts_parser_regex.dylib"
+          ]
+        }
+      ]
+    },
     "saltsutils_databind": {
       "public": {
-        "deps": ["saltsbase_core", "cmeta_cmeta", "cmeta_cstl", "saltsbase_cserde", "cmeta_cflow"]
+        "deps": ["saltsbase_core", "saltsbase_parser_regex", "cmeta_cmeta", "cmeta_cstl", "saltsbase_cserde", "cmeta_cflow"]
       },
       "variants": [
         {
