@@ -331,7 +331,7 @@
           },
           "provider": {"root": "${envPath:TURBORAFT_MSVC_SALTS_BASE_ROOT}"},
           "public": {
-            "libs": ["lib/saltscore_cserde.lib"],
+            "libs": ["lib/cserde.lib"],
             "requiredIncludeDirs": ["include"]
           }
         },
@@ -341,7 +341,7 @@
           },
           "provider": {"root": "${envPath:SALTS_BASE_ROOT}"},
           "public": {
-            "libs": ["lib/libsaltscore_cserde.a"],
+            "libs": ["lib/libcserde.a"],
             "requiredIncludeDirs": ["include"]
           }
         }
