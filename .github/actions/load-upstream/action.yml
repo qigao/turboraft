@@ -1,13 +1,17 @@
 name: Load selected upstream releases
-description: Materialize the non-secret version fields synchronized from the project .env.
+description: Load the exact SDK versions checked in with the current source revision.
 runs:
   using: composite
   steps:
     - shell: pwsh
       run: |
-        $env:TURBORAFT_CI_ENV | Set-Content -Encoding utf8 .env
-        $inputs = Get-Content -Raw .env | ConvertFrom-StringData
-        foreach ($key in 'VCPKG_CACHE_VERSION','SALTS_BASE_VERSION','CMETA_VERSION','SALTS_CNET_VERSION','SALTS_UTILS_VERSION','CHTTP_VERSION','TURBODB_VERSION') {
-          if ($inputs[$key] -notmatch '^\d+\.\d+\.\d+$') { throw "Expected an exact release for $key in TURBORAFT_CI_ENV" }
-          "$key=$($inputs[$key])" >> $env:GITHUB_ENV
+        $example = Get-Content -LiteralPath .env.example
+        $versions = foreach ($key in 'VCPKG_CACHE_VERSION','SALTS_BASE_VERSION','CMETA_VERSION','SALTS_CNET_VERSION','SALTS_UTILS_VERSION','CHTTP_VERSION','TURBODB_VERSION') {
+          $assignments = @($example | Where-Object { $_ -cmatch "^$key=" })
+          if ($assignments.Count -ne 1 -or $assignments[0] -cnotmatch "^$key=\d+\.\d+\.\d+$") {
+            throw "Expected exactly one SDK release for $key in .env.example"
+          }
+          $assignments[0]
         }
+        $versions | Set-Content -Encoding utf8 .env
+        $versions >> $env:GITHUB_ENV

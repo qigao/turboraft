@@ -50,15 +50,10 @@ The [wire schema](../schema/turboraft_wire.schema) generates a C
 binding in the build tree. See the
 [schema documentation](../schema/README.md) and [text grammar build](TEXT_SYNTAX.md#build).
 
-The CI runner writes its local `.env` from the repository Actions variable
-`TURBORAFT_CI_ENV`. Synchronize the seven non-secret version assignments from
-the local project environment when updating SDKs:
-
-```powershell
-$keys = 'VCPKG_CACHE_VERSION','SALTS_BASE_VERSION','CMETA_VERSION','SALTS_CNET_VERSION','SALTS_UTILS_VERSION','CHTTP_VERSION','TURBODB_VERSION'
-$versions = Get-Content .env | Where-Object { ($_ -split '=', 2)[0] -cin $keys }
-$versions -join "`n" | gh variable set TURBORAFT_CI_ENV --repo qigao/turboraft
-```
+The CI runner writes its local `.env` from the seven SDK version assignments in
+the checked-in [`.env.example`](../.env.example). An SDK upgrade PR changes these
+assignments so the PR, default branch, and release tag each use the versions
+committed with that revision.
 
 Each native job verifies the selected Salts release manifests, producer revisions
 and SDK archive digests. Slate 0.1.21 installs the CHttp SDK and TurboDB's ORM

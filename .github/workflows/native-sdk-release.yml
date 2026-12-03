@@ -50,7 +50,6 @@ jobs:
     permissions:
       contents: write
     env:
-      TURBORAFT_CI_ENV: ${{ vars.TURBORAFT_CI_ENV }}
       RELEASE_VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
