@@ -81,36 +81,9 @@
       ],
       "testOnly": true
     },
-    "saltsbase_coroutine": {
-      "public": {
-        "deps": ["saltsbase_core"]
-      },
-      "variants": [
-        {
-          "when": {
-            "driver": "msvc"
-          },
-          "provider": {"root": "${envPath:TURBORAFT_MSVC_SALTS_BASE_ROOT}"},
-          "public": {
-            "libs": ["lib/coroutine.lib"],
-            "requiredIncludeDirs": ["include"]
-          }
-        },
-        {
-          "when": {
-            "driver": ["llvm-mingw", "clang", "gcc"]
-          },
-          "provider": {"root": "${envPath:SALTS_BASE_ROOT}"},
-          "public": {
-            "libs": ["lib/libcoroutine.a"],
-            "requiredIncludeDirs": ["include"]
-          }
-        }
-      ]
-    },
     "saltsbase_native_io": {
       "public": {
-        "deps": ["saltsbase_coroutine", "saltsbase_core"]
+        "deps": ["saltsbase_core"]
       },
       "variants": [
         {

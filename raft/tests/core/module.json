@@ -447,7 +447,7 @@
         "files": ["test_raft_cflow_orm_recovery.c"]
       },
       "private": {
-        "deps": ["turboraft_build_options", "turboraft_cflow_state_machine", "turbodb_orm", "saltsbase_coroutine", "saltsbase_tinytest"]
+        "deps": ["turboraft_build_options", "turboraft_cflow_state_machine", "turbodb_orm", "saltsbase_core", "saltsbase_tinytest"]
       },
       "when": {
         "config": ["release", "debug", "debug-msvc", "asan-ubsan", "tsan"],

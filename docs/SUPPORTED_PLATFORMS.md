@@ -55,21 +55,13 @@ the checked-in [`.env.example`](../.env.example). An SDK upgrade PR changes thes
 assignments so the PR, default branch, and release tag each use the versions
 committed with that revision.
 
-Each native job verifies the selected Salts release manifests, producer revisions
-and SDK archive digests. Slate 0.1.21 installs the CHttp SDK and TurboDB's ORM
-and SQLite driver directly from the selected source tags against those SDKs.
-CHttp 0.2.0 and TurboDB 0.1.10 publish archives built against different Salts
-versions. Building both with the job's SDKs lets the control plane and ORM
-tests use one set of Salts libraries and retains the MSVC and sanitizer lanes.
-Slate 0.1.25 then builds the full TurboRaft graph, runs its formal tests and
-installs its SDK.
-
-The producer run for SaltsCNet 0.1.16 returns HTTP 404. For this version the
-restore step uses the six successful archive checks from the TurboRaft v0.3.2
-release. Each entry pins a profile and its archive SHA-256. Restore also verifies
-the exact release manifest digest, current tag and source tree, dependency
-versions, and the downloaded asset. Remove the receipt and its version-specific
-check when upgrading SaltsCNet. [Qualification records](../.github/ci/salts-cnet-0.1.16.json)
+Each native job verifies the selected Salts release manifests, recorded
+producer attempts and SDK archive digests. Slate 0.1.21 installs TurboDB's ORM
+and SQLite driver from the selected source tag. Slate 0.1.26 installs CHttp
+from its source tag and builds, tests and installs the full TurboRaft graph.
+Building the two upstream projects against the job's SDKs keeps the control
+plane and ORM tests on the same Salts versions across the MSVC and sanitizer
+lanes.
 
 ## Local build and test
 

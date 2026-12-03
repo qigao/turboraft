@@ -156,7 +156,7 @@ jobs:
           compiler: ${{ matrix.sdk }}
           configuration: ${{ matrix.preset }}
           profile: ${{ matrix.name }}
-      - name: Install the upstream Slate release
+      - name: Install Slate for TurboDB
         uses: qigao/salts-base/.github/actions/setup-slate@922d94e34d6872db77b6dff3ff40f1f2562eeaa8
         with:
           version: '0.1.21'
@@ -171,13 +171,15 @@ jobs:
           foreach ($key in 'VCPKG_INSTALLED_DIR','SALTS_BASE_ROOT','CMETA_ROOT','SALTS_UTILS_ROOT','SALTS_CNET_ROOT') {
             "TURBORAFT_MSVC_$key=$([Environment]::GetEnvironmentVariable($key))" >> $env:GITHUB_ENV
           }
-      - name: Build and install CHttp and the TurboDB test SDK with Slate
-        run: ./.github/ci/build-upstream.ps1
-      - name: Install Slate for TurboRaft
+      - name: Build and install the TurboDB test SDK with Slate
+        run: ./.github/ci/build-upstream.ps1 -Project turbodb
+      - name: Install Slate for CHttp and TurboRaft
         uses: qigao/salts-base/.github/actions/setup-slate@922d94e34d6872db77b6dff3ff40f1f2562eeaa8
         with:
-          version: '0.1.25'
+          version: '0.1.26'
           rid: ${{ matrix.host }}
+      - name: Build and install the CHttp SDK with Slate
+        run: ./.github/ci/build-upstream.ps1 -Project chttp
       - name: Build, test and install the native SDK
         run: |
           if ($IsWindows) {
