@@ -1,4 +1,4 @@
-"""Restore the release archives for one native TurboRaft compiler profile."""
+"""Resolve and restore the upstream SDKs for one native TurboRaft compiler profile."""
 import importlib.util
 import json
 import os
@@ -57,8 +57,6 @@ def restore(repo, key, profile):
         ref = api(repo, "git/tags/" + ref["sha"])["object"]
     if ref["sha"] != manifest["commit"]:
         raise ValueError(f"{repo}: release tag differs from the manifest commit")
-    selector = "platform" if camel else "profile"
-    sdk, = (entry for entry in manifest["sdks"] if entry[selector] == profile)
     producer = qualify_producer(repo, manifest)
     cache = os.environ["VCPKG_CACHE_VERSION"]
     base = os.environ["SALTS_BASE_VERSION"]
@@ -66,7 +64,6 @@ def restore(repo, key, profile):
         matched = manifest["dependencies"]["release"] == "v" + cache
     elif repo == "salts-cnet":
         matched = (manifest["base_version"], manifest["cache_version"]) == (base, cache)
-        matched = matched and (sdk["sdk_manifest"]["base_version"], sdk["sdk_manifest"]["cache_version"]) == (base, cache)
     else:
         deps = manifest["dependencies"]
         matched = (deps["SaltsBase"], deps["vcpkg-cache"]) == (base, cache)
@@ -74,6 +71,20 @@ def restore(repo, key, profile):
             matched = matched and (deps["CMeta"], deps["cmetaCommit"]) == (os.environ["CMETA_VERSION"], cmeta_commit)
     if not matched:
         raise ValueError(f"{repo}: SDK composition differs from .env")
+
+    # CNet qualifies this instrumentation profile without publishing a release archive.
+    if repo == "salts-cnet" and profile == "linux-x64-asan-ubsan":
+        with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
+            print(f"SALTS_CNET_SOURCE_COMMIT={manifest['commit']}", file=output)
+            print(f"SALTS_CNET_PRODUCER={producer}", file=output)
+        return manifest["commit"]
+
+    selector = "platform" if camel else "profile"
+    sdk, = (entry for entry in manifest["sdks"] if entry[selector] == profile)
+    if repo == "salts-cnet":
+        embedded = sdk["sdk_manifest"]
+        if (embedded["base_version"], embedded["cache_version"]) != (base, cache):
+            raise ValueError(f"{repo}: SDK archive composition differs from .env")
     archive, digest = fetch(release, sdk["file"])
     if digest != sdk["sha256"]:
         raise ValueError(f"{repo}: manifest digest differs from release asset")

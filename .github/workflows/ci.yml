@@ -95,6 +95,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python .github/ci/restore-salts.py '${{ matrix.sdk }}' '${{ matrix.cnet }}'
       - uses: actions/checkout@v4
+        if: matrix.cnet == 'linux-x64-asan-ubsan'
+        with:
+          repository: qigao/salts-cnet
+          ref: ${{ env.SALTS_CNET_SOURCE_COMMIT }}
+          path: build/upstream/salts-cnet
+          persist-credentials: false
+      - uses: actions/checkout@v4
         with:
           repository: qigao/chttp
           ref: v${{ env.CHTTP_VERSION }}
@@ -141,21 +148,39 @@ jobs:
         with:
           path: ${{ env.VCPKG_BINARY_CACHE }}
           key: native-ports-${{ matrix.triplet }}-${{ env.VCPKG_CACHE_VERSION }}-${{ env.TURBODB_VERSION }}
-      - name: Install TurboDB platform ports alongside the prepared libraries
-        if: runner.os != 'Linux'
+      - name: Install the TurboDB PostgreSQL port on macOS
+        if: runner.os == 'macOS'
         run: |
-          $common = @('--classic', "--triplet=$env:VCPKG_TARGET_TRIPLET", "--x-install-root=$env:VCPKG_INSTALLED_DIR")
-          if ($IsWindows) {
-            & ./.github/ci/WithVs.cmd "$env:VCPKG_ROOT/vcpkg.exe" install scintilla lexilla --overlay-ports=build/upstream/turbodb/app/vcpkg-ports @common
-          } else {
-            & "$env:VCPKG_ROOT/vcpkg" install 'libpq[core,zstd]' "--overlay-ports=$env:VCPKG_CACHE_REPOSITORY_ROOT/ports/libpq" @common
-          }
+          & "$env:VCPKG_ROOT/vcpkg" install 'libpq[core,zstd]' --classic "--triplet=$env:VCPKG_TARGET_TRIPLET" `
+            "--x-install-root=$env:VCPKG_INSTALLED_DIR" "--overlay-ports=$env:VCPKG_CACHE_REPOSITORY_ROOT/ports/libpq"
           exit $LASTEXITCODE
       - uses: ./.github/actions/setup-sccache
         with:
           compiler: ${{ matrix.sdk }}
           configuration: ${{ matrix.preset }}
           profile: ${{ matrix.name }}
+      - name: Install Slate for instrumented CNet
+        if: matrix.cnet == 'linux-x64-asan-ubsan'
+        uses: qigao/salts-base/.github/actions/setup-slate@922d94e34d6872db77b6dff3ff40f1f2562eeaa8
+        with:
+          version: '0.1.26'
+          rid: ${{ matrix.host }}
+      - name: Build and install CNet with ASan and UBSan
+        if: matrix.cnet == 'linux-x64-asan-ubsan'
+        env:
+          SALTS_BASE_PLATFORM: ${{ matrix.sdk }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $source = (Resolve-Path build/upstream/salts-cnet).Path
+          $prefix = "$source/out/turboraft-sdk"
+          $selectors = @('--root', $source, '--preset', 'asan-ubsan', '--platform', 'linux-x64', '--compiler', 'clang')
+          slate build @selectors
+          slate install @selectors --components runtime,dev --prefix $prefix --targets cnet,salts_crypto,cnet_sctp_wire,cnet_sctp_session,cnet_sctp_dtls
+          @{version=$env:SALTS_CNET_VERSION; profile='${{ matrix.cnet }}'; source=$env:SALTS_CNET_SOURCE_COMMIT;
+            producer=[long]$env:SALTS_CNET_PRODUCER} |
+            ConvertTo-Json | Set-Content -LiteralPath "$prefix/sdk-restore-receipt.json" -Encoding utf8
+          "SALTS_CNET_ROOT=$prefix" >> $env:GITHUB_ENV
       - name: Install Slate for TurboDB
         uses: qigao/salts-base/.github/actions/setup-slate@922d94e34d6872db77b6dff3ff40f1f2562eeaa8
         with:
