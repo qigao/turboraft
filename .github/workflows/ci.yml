@@ -81,7 +81,7 @@ jobs:
     env:
       SLATE_PRESET: ci-${{ matrix.name }}
       NATIVE_PRESET: ${{ matrix.preset }}
-      CMAKE_BUILD_PARALLEL_LEVEL: 3
+      NATIVE_COMPILER: ${{ matrix.compiler }}
     defaults:
       run:
         shell: pwsh
@@ -127,7 +127,11 @@ jobs:
         shell: bash
         run: |
           brew install autoconf automake libtool pkgconf llvm
-          echo "TURBORAFT_LLVM_AR=$(brew --prefix llvm)/bin/llvm-ar" >> "$GITHUB_ENV"
+          llvm_ar="$(brew --prefix llvm)/bin/llvm-ar"
+          mkdir "$RUNNER_TEMP/turboraft-archive-tools"
+          ln -s "$llvm_ar" "$RUNNER_TEMP/turboraft-archive-tools/llvm-ar"
+          echo "$RUNNER_TEMP/turboraft-archive-tools" >> "$GITHUB_PATH"
+          echo "TURBORAFT_LLVM_AR=$llvm_ar" >> "$GITHUB_ENV"
       - uses: ./.ci/vcpkg-cache/.github/actions/setup-vcpkg-curl-cache
         if: runner.os != 'Linux'
         with:
@@ -155,13 +159,11 @@ jobs:
           compiler: ${{ matrix.sdk }}
           configuration: ${{ matrix.preset }}
           profile: ${{ matrix.name }}
-      - name: Install Slate
+      - name: Install the upstream Slate release
         uses: qigao/salts-base/.github/actions/setup-slate@922d94e34d6872db77b6dff3ff40f1f2562eeaa8
         with:
           version: '0.1.21'
           rid: ${{ matrix.host }}
-      - name: Build CHttp and the TurboDB test SDK
-        run: ./.github/ci/build-upstream.ps1
       - name: Select restored MSVC inputs
         if: runner.os == 'Windows'
         run: |
@@ -169,9 +171,16 @@ jobs:
           $bin = New-Item -ItemType Directory -Path build/tools/pkgconf
           Copy-Item -LiteralPath $env:PKG_CONFIG -Destination "$($bin.FullName)/pkgconf.exe"
           $bin.FullName >> $env:GITHUB_PATH
-          foreach ($key in 'VCPKG_INSTALLED_DIR','SALTS_BASE_ROOT','CMETA_ROOT','SALTS_UTILS_ROOT','SALTS_CNET_ROOT','CHTTP_ROOT','TURBODB_ROOT') {
+          foreach ($key in 'VCPKG_INSTALLED_DIR','SALTS_BASE_ROOT','CMETA_ROOT','SALTS_UTILS_ROOT','SALTS_CNET_ROOT') {
             "TURBORAFT_MSVC_$key=$([Environment]::GetEnvironmentVariable($key))" >> $env:GITHUB_ENV
           }
+      - name: Build and install CHttp and the TurboDB test SDK with Slate
+        run: ./.github/ci/build-upstream.ps1
+      - name: Install Slate for TurboRaft
+        uses: qigao/salts-base/.github/actions/setup-slate@922d94e34d6872db77b6dff3ff40f1f2562eeaa8
+        with:
+          version: '0.1.25'
+          rid: ${{ matrix.host }}
       - name: Build, test and install the native SDK
         run: |
           if ($IsWindows) {
@@ -180,16 +189,17 @@ jobs:
           }
           & ./.github/ci/qualify-native.ps1 -Preset $env:SLATE_PRESET
       - name: Archive the tested Release SDK
-        if: inputs.release_version && endsWith(matrix.preset, '-release-user')
+        if: inputs.release_version && matrix.preset == 'release'
         env:
           RELEASE_VERSION: ${{ inputs.release_version }}
           SDK_PROFILE: ${{ matrix.name }}
         run: |
           $version = (Get-Content -Raw slate.json | ConvertFrom-Json).version
           if ($version -cne $env:RELEASE_VERSION) { throw "Slate project version $version differs from release $env:RELEASE_VERSION" }
-          tar -czf "turboraft-$version-$env:SDK_PROFILE.tar.gz" -C build/ci/stage .
+          $entries = Get-ChildItem -LiteralPath build/ci/stage -Force -Name
+          slate fs pack -C build/ci/stage "turboraft-$version-$env:SDK_PROFILE.tar.gz" @entries
       - uses: actions/upload-artifact@v4
-        if: inputs.release_version && endsWith(matrix.preset, '-release-user')
+        if: inputs.release_version && matrix.preset == 'release'
         with:
           name: sdk-${{ matrix.name }}
           path: turboraft-${{ inputs.release_version }}-${{ matrix.name }}.tar.gz

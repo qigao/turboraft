@@ -31,14 +31,11 @@
           "tool": "python",
           "inputs": [
             "$builddir/sdk-checks/production.stamp",
-            "$root/slates/export_sdk.py", "$root/slates/TurboRaftConfigVersion.cmake.in",
-            "$root/slate.json", "$root/slates/Platforms.json",
+            "$root/slates/export_sdk.py", "$root/slates/Platforms.json",
             "$moduledir/module.json", "$root/third_party/module.json"
           ],
           "outputs": [
-            "$builddir/turboraft-sdk/module.json",
-            "$builddir/turboraft-sdk/TurboRaftConfig.cmake",
-            "$builddir/turboraft-sdk/TurboRaftConfigVersion.cmake"
+            "$builddir/turboraft-sdk/module.json"
           ],
           "args": ["$root/slates/export_sdk.py", "$root", "$builddir/turboraft-sdk", "$target", "$vcpkg"]
         }
@@ -54,11 +51,11 @@
               "tool": "python",
               "inputs": [
                 "$root/slates/check_sdk_versions.py",
-                "${envPath:TURBORAFT_MSVC_SALTS_BASE_ROOT}/lib/cmake/SaltsBase/SaltsBaseConfigVersion.cmake",
-                "${envPath:TURBORAFT_MSVC_CMETA_ROOT}/lib/cmake/CMeta/CMetaConfigVersion.cmake",
-                "${envPath:TURBORAFT_MSVC_SALTS_CNET_ROOT}/lib/cmake/SaltsCNet/SaltsCNetConfigVersion.cmake",
-                "${envPath:TURBORAFT_MSVC_SALTS_UTILS_ROOT}/lib/cmake/SaltsUtils/SaltsUtilsConfigVersion.cmake",
-                "${envPath:TURBORAFT_MSVC_CHTTP_ROOT}/lib/cmake/Chttp/ChttpConfigVersion.cmake"
+                "${envPath:TURBORAFT_MSVC_SALTS_BASE_ROOT}/sdk-restore-receipt.json",
+                "${envPath:TURBORAFT_MSVC_CMETA_ROOT}/sdk-restore-receipt.json",
+                "${envPath:TURBORAFT_MSVC_SALTS_CNET_ROOT}/sdk-restore-receipt.json",
+                "${envPath:TURBORAFT_MSVC_SALTS_UTILS_ROOT}/sdk-restore-receipt.json",
+                "${envPath:TURBORAFT_MSVC_CHTTP_ROOT}/share/slate/chttp_sdk/pkg.json"
               ],
               "outputs": [
                 "$builddir/sdk-checks/production.stamp"
@@ -66,15 +63,15 @@
               "args": [
                 "$root/slates/check_sdk_versions.py",
                 "$builddir/sdk-checks/production.stamp",
-                "${envPath:TURBORAFT_MSVC_SALTS_BASE_ROOT}/lib/cmake/SaltsBase/SaltsBaseConfigVersion.cmake",
+                "${envPath:TURBORAFT_MSVC_SALTS_BASE_ROOT}/sdk-restore-receipt.json",
                 "${env:SALTS_BASE_VERSION}",
-                "${envPath:TURBORAFT_MSVC_CMETA_ROOT}/lib/cmake/CMeta/CMetaConfigVersion.cmake",
+                "${envPath:TURBORAFT_MSVC_CMETA_ROOT}/sdk-restore-receipt.json",
                 "${env:CMETA_VERSION}",
-                "${envPath:TURBORAFT_MSVC_SALTS_CNET_ROOT}/lib/cmake/SaltsCNet/SaltsCNetConfigVersion.cmake",
+                "${envPath:TURBORAFT_MSVC_SALTS_CNET_ROOT}/sdk-restore-receipt.json",
                 "${env:SALTS_CNET_VERSION}",
-                "${envPath:TURBORAFT_MSVC_SALTS_UTILS_ROOT}/lib/cmake/SaltsUtils/SaltsUtilsConfigVersion.cmake",
+                "${envPath:TURBORAFT_MSVC_SALTS_UTILS_ROOT}/sdk-restore-receipt.json",
                 "${env:SALTS_UTILS_VERSION}",
-                "${envPath:TURBORAFT_MSVC_CHTTP_ROOT}/lib/cmake/Chttp/ChttpConfigVersion.cmake",
+                "${envPath:TURBORAFT_MSVC_CHTTP_ROOT}/share/slate/chttp_sdk/pkg.json",
                 "${env:CHTTP_VERSION}"
               ]
             }
@@ -94,11 +91,11 @@
               "tool": "python",
               "inputs": [
                 "$root/slates/check_sdk_versions.py",
-                "${envPath:SALTS_BASE_ROOT}/lib/cmake/SaltsBase/SaltsBaseConfigVersion.cmake",
-                "${envPath:CMETA_ROOT}/lib/cmake/CMeta/CMetaConfigVersion.cmake",
-                "${envPath:SALTS_CNET_ROOT}/lib/cmake/SaltsCNet/SaltsCNetConfigVersion.cmake",
-                "${envPath:SALTS_UTILS_ROOT}/lib/cmake/SaltsUtils/SaltsUtilsConfigVersion.cmake",
-                "${envPath:CHTTP_ROOT}/lib/cmake/Chttp/ChttpConfigVersion.cmake"
+                "${envPath:SALTS_BASE_ROOT}/sdk-restore-receipt.json",
+                "${envPath:CMETA_ROOT}/sdk-restore-receipt.json",
+                "${envPath:SALTS_CNET_ROOT}/sdk-restore-receipt.json",
+                "${envPath:SALTS_UTILS_ROOT}/sdk-restore-receipt.json",
+                "${envPath:CHTTP_ROOT}/share/slate/chttp_sdk/pkg.json"
               ],
               "outputs": [
                 "$builddir/sdk-checks/production.stamp"
@@ -106,15 +103,15 @@
               "args": [
                 "$root/slates/check_sdk_versions.py",
                 "$builddir/sdk-checks/production.stamp",
-                "${envPath:SALTS_BASE_ROOT}/lib/cmake/SaltsBase/SaltsBaseConfigVersion.cmake",
+                "${envPath:SALTS_BASE_ROOT}/sdk-restore-receipt.json",
                 "${env:SALTS_BASE_VERSION}",
-                "${envPath:CMETA_ROOT}/lib/cmake/CMeta/CMetaConfigVersion.cmake",
+                "${envPath:CMETA_ROOT}/sdk-restore-receipt.json",
                 "${env:CMETA_VERSION}",
-                "${envPath:SALTS_CNET_ROOT}/lib/cmake/SaltsCNet/SaltsCNetConfigVersion.cmake",
+                "${envPath:SALTS_CNET_ROOT}/sdk-restore-receipt.json",
                 "${env:SALTS_CNET_VERSION}",
-                "${envPath:SALTS_UTILS_ROOT}/lib/cmake/SaltsUtils/SaltsUtilsConfigVersion.cmake",
+                "${envPath:SALTS_UTILS_ROOT}/sdk-restore-receipt.json",
                 "${env:SALTS_UTILS_VERSION}",
-                "${envPath:CHTTP_ROOT}/lib/cmake/Chttp/ChttpConfigVersion.cmake",
+                "${envPath:CHTTP_ROOT}/share/slate/chttp_sdk/pkg.json",
                 "${env:CHTTP_VERSION}"
               ]
             }
@@ -722,8 +719,6 @@
             "to": "include/turboraft"
           },
           {"from": "$builddir/turboraft-sdk/module.json", "to": "share/slate/turboraft"},
-          {"from": "$builddir/turboraft-sdk/TurboRaftConfig.cmake", "to": "lib/cmake/TurboRaft"},
-          {"from": "$builddir/turboraft-sdk/TurboRaftConfigVersion.cmake", "to": "lib/cmake/TurboRaft"},
           {"from": "$root/LICENSE", "to": "."},
           {"from": "$root/NOTICE", "to": "."},
           {"from": "$root/THIRD_PARTY_NOTICES.md", "to": "."},

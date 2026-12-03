@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import posixpath
 import tarfile
 
 
@@ -20,23 +21,26 @@ sdks = []
 checksums = []
 for profile in ("linux-gcc-x64", "linux-clang-arm64", "macos-clang-arm64", "windows-msvc-x64"):
     path = dist / f"turboraft-{version}-{profile}.tar.gz"
+    manifest_path = "share/slate/turboraft/module.json"
     required = {
         "include/turboraft/raft_core.h",
-        "lib/cmake/TurboRaft/TurboRaftConfig.cmake",
-        "lib/cmake/TurboRaft/TurboRaftConfigVersion.cmake",
-        "share/slate/turboraft/module.json",
+        manifest_path,
         "share/turboraft/schema/turboraft_node.schema",
         "share/turboraft/abi/PUBLIC_CALLBACK_CONTRACTS.json",
         "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md",
     }
     with tarfile.open(path, "r:gz") as archive:
         files = {entry.name.removeprefix("./"): entry for entry in archive if entry.isfile() and entry.size}
-        manifest = files["share/slate/turboraft/module.json"]
+        manifest = files[manifest_path]
         targets = json.load(archive.extractfile(manifest))["targets"]
         for name in libraries:
             library = f"{name}.lib" if profile == "windows-msvc-x64" else f"lib{name}.a"
             required.add(f"lib/{library}")
-            if targets[name]["public"]["libs"] != [f"../../../lib/{library}"]:
+            target = targets[name]
+            imports = [posixpath.normpath(posixpath.join(
+                posixpath.dirname(manifest_path), target["provider"]["root"], link
+            )) for link in target["public"]["libs"]]
+            if imports != [f"lib/{library}"]:
                 raise ValueError(f"{path}: incorrect import for {name}")
     if missing := required - files.keys():
         raise ValueError(f"{path}: missing SDK files {sorted(missing)}")

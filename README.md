@@ -40,7 +40,7 @@ the bytes.
 
 ## Dependencies
 
-TurboRaft builds with Slate 0.1.21, Ninja, Python 3.10 or later, and a C11
+TurboRaft builds with Slate 0.1.25, Ninja, Python 3.10 or later, and a C11
 toolchain. Install pkgconf on the host for the vcpkg dependency provider.
 
 ### Upstream dependency versions
@@ -49,7 +49,9 @@ Select exact SaltsBase, CMeta, SaltsUtils, SaltsCNet, CHttp and test-only
 TurboDB versions and installation roots in [.env.example](.env.example).
 Set their values in a local `.env`. Slate reads declared keys from that file
 and gives the process environment precedence. Use roots from the same compiler,
-architecture and triplet. SaltsUtils supplies DataBind and the host schema
+architecture and triplet. Use the verified Salts SDK restore prefixes, each
+containing `sdk-restore-receipt.json` with its version and archive digest.
+SaltsUtils supplies DataBind and the host schema
 compiler, and SaltsCNet supplies the SHA-256 implementation.
 
 Select the vcpkg-cache tag with `VCPKG_CACHE_VERSION` and its checkout with
@@ -63,7 +65,11 @@ Restore the pinned [re2c](dependencies/re2c.lock.json) and
 the template from that same package.
 
 [Native CI](docs/SUPPORTED_PLATFORMS.md) verifies the upstream release inputs
-and builds the pinned CHttp and TurboDB tags with their own build systems.
+and builds the pinned CHttp and TurboDB tags with their Slate presets against
+the same Salts SDKs used by TurboRaft. Use the resulting installation prefixes
+for `CHTTP_ROOT` and `TURBODB_ROOT`, or the corresponding `TURBORAFT_MSVC_*`
+roots for MSVC. The CI script shows the SDK install commands and targets.
+[Upstream build script](.github/ci/build-upstream.ps1)
 The four release archives and checksums are on [GitHub Releases](https://github.com/qigao/turboraft/releases).
 
 ### Source builds
@@ -112,9 +118,8 @@ Select the libraries your application uses, for example
 `"private": {"deps": ["turboraft_core", "turboraft_service"]}`.
 The companion manifest refers to the separately restored upstream SDKs, so
 release archives can retain the existing dependency and licensing boundary.
-The same Slate graph supplies the installed `find_package(TurboRaft CONFIG)`
-targets for existing CMake applications. Those applications continue to import
-their upstream packages before selecting targets such as `TurboRaft::Core`.
+Applications migrating from `find_package(TurboRaft CONFIG)` use the Slate
+manifest above and select targets such as `turboraft_core` for `TurboRaft::Core`.
 
 See the [supported platforms](docs/SUPPORTED_PLATFORMS.md) and the
 [operations guide](docs/OPERATIONS.md).

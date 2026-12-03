@@ -79,6 +79,10 @@ def restore(repo, key, profile):
     root.mkdir(parents=True)
     with tarfile.open(archive) as package:
         package.extractall(root, filter="data")
+    producer = manifest["ci"]["runId"] if camel else manifest["producer_run"]
+    receipt = {"version": version, "profile": profile, "source": manifest["commit"],
+               "producer": producer, "sha256": digest}
+    (root / "sdk-restore-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
         print(f"{key}_ROOT={root.as_posix()}", file=output)
     print(f"{repo} {version} {profile} {digest}", flush=True)

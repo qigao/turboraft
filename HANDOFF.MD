@@ -246,3 +246,21 @@
 - 使用 Flowie 提交 `d58cfd2` 的正式 `test_flowie_cluster_publish_stream` 验证同一 LLVM-MinGW 安装包。通过 Slate 清单和 CMake 精确版本导入各运行一次，均通过。TurboRaft 在 Windows LLVM-MinGW 和 MSVC 上的正式测试各 60/60 通过。
 - SaltsCNet 0.1.16 清单中的 producer run `44213515721` 返回 HTTP 404。已逐项核对 TurboRaft v0.3.2 六个成功任务记录的归档摘要与当前官方清单。该版本使用固定清单及六份归档摘要，后续版本须校验自己的 producer run。历史作业链接和升级时的清理要求见[平台说明](docs/SUPPORTED_PLATFORMS.md)。
 - Linux 链接上游预编译库时，ORM、CNet 和 CHttp App 的间接共享库分别来自 DataBind、Crypto 和 Jinja。Slate 的 `runtimeDeps` 会把它们复制到构建目录的 `lib`，但 Clang 链接还需要显式的私有依赖。Linux 可执行文件使用相对 `DT_RPATH`，让加载器在启动子进程或加载插件时也能从同一目录找到间接依赖。
+
+## Slate 0.1.25 与发布归档
+
+- Slate 0.1.25 读取旧 `kind: "prebuilt"` 模块时会报 `module kind 'prebuilt' is not implemented`。上游 SDK 的平台变体改用 `provider.root`，其头文件和库路径相对于所选 SDK。vcpkg 端口通过 `provider.port` 声明。TurboRaft 的安装清单同样使用 `provider.root`，引用 SDK 前缀下的静态库。
+- `slate fs pack -C <prefix> <archive> .` 会把 `<prefix>` 的目录名写入归档。CI 传入前缀内的顶层条目，保留发布包解开即为 SDK 前缀的布局。
+- 升级前的 CHttp 0.1.2 缺少 Linux arm64 和 ASan + UBSan 发布包。TurboDB 0.1.2 发布包使用 CMeta 0.1.7、SaltsUtils 0.1.5 和 SaltsCNet 0.1.15，当时由 CI 从标签源码构建匹配当前依赖的 SDK。
+- Windows x64 的 `tests` 和 `tests-msvc` 各通过 60 项正式测试。两套 `slate install --components dev` 产物各包含 16 个公开静态库，打包后均可从归档根读取 Slate 清单和其引用的库。
+
+## CHttp 0.2.0 与 TurboDB 0.1.10
+
+- 两个发布包使用的 SaltsUtils / SaltsCNet 版本分别为 0.1.11 / 0.1.25 和 0.1.12 / 0.1.22，并且都未发布 MSVC 和 sanitizer SDK。按 CI lane 从标签源码安装，统一使用该轮恢复的 Salts SDK。上游 Slate 清单使用 0.1.21 的 `prebuilt` 语法，所以 CI 先运行 0.1.21，再切换到 TurboRaft 的 0.1.25。
+- CHttp 和 TurboDB 版本分别读 `share/slate/chttp_sdk/pkg.json` 和 `share/slate/turbo_orm/pkg.json`。TurboDB 的 Slate 安装仍提供 `lib/turbodb/drivers` 下的 SQLite 驱动。MSVC 的 TurboDB 图解析还需要 `scintilla` 和 `lexilla`，两者由 CI 现有的 TurboDB 平台端口步骤提供。
+- 本地 Windows x64 用现有 Salts 版本从两个新标签构建了 LLVM-MinGW 和 MSVC SDK。TurboRaft 的 `slate build` 和 `slate test` 在 `tests`、`tests-msvc` 两个 preset 均通过，正式测试各 60 项。Linux、macOS 和 sanitizer lane 留待 CI 验证。
+
+## SDK 版本校验使用恢复回执
+
+- TurboRaft 的 SaltsBase、CMeta、SaltsCNet 和 SaltsUtils 版本检查统一读取 `sdk-restore-receipt.json`。验证过发布清单、生产者和归档摘要后，CI 恢复脚本生成此回执。已发布归档保持原样。
+- 本机从锁定发布恢复了新的 MSVC SDK 根和 LLVM-MinGW 的 SaltsBase 根。使用新回执后，`slate test --preset tests` 和 `slate test --preset tests-msvc` 各通过 60 项。

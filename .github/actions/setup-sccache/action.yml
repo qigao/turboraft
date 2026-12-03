@@ -30,8 +30,6 @@ runs:
           echo "SCCACHE_GHA_VERSION=turboraft-v1-${RUNNER_OS}-${RUNNER_ARCH}-${CACHE_COMPILER}-${CACHE_CONFIGURATION}-${CACHE_PROFILE}"
           # Preserve this job's statistics while long-running tests execute.
           echo "SCCACHE_IDLE_TIMEOUT=0"
-          echo "CMAKE_C_COMPILER_LAUNCHER=sccache"
-          echo "CMAKE_CXX_COMPILER_LAUNCHER=sccache"
         } >> "$GITHUB_ENV"
 
     - name: Install sccache and expose GitHub Actions cache credentials

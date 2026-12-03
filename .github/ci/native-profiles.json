@@ -6,7 +6,8 @@
     "triplet": "x64-linux",
     "sdk": "linux-gcc-x64",
     "cnet": "linux-gcc-x64",
-    "preset": "gcc-release-user"
+    "preset": "release",
+    "compiler": "gcc"
   },
   {
     "name": "linux-clang-arm64",
@@ -15,7 +16,8 @@
     "triplet": "arm64-linux",
     "sdk": "linux-clang-arm64",
     "cnet": "linux-arm64",
-    "preset": "llvm-native-release-user"
+    "preset": "release",
+    "compiler": "clang"
   },
   {
     "name": "linux-clang-x64-asan-ubsan",
@@ -24,7 +26,8 @@
     "triplet": "x64-linux",
     "sdk": "linux-clang-x64",
     "cnet": "linux-x64-asan-ubsan",
-    "preset": "llvm-native-asan-ubsan-user"
+    "preset": "asan-ubsan",
+    "compiler": "clang"
   },
   {
     "name": "linux-clang-x64-tsan",
@@ -33,7 +36,8 @@
     "triplet": "x64-linux",
     "sdk": "linux-clang-x64-tsan",
     "cnet": "linux-x64-tsan",
-    "preset": "llvm-native-tsan-user"
+    "preset": "tsan",
+    "compiler": "clang"
   },
   {
     "name": "macos-clang-arm64",
@@ -42,7 +46,8 @@
     "triplet": "arm64-osx",
     "sdk": "macos-clang-arm64",
     "cnet": "macos-arm64",
-    "preset": "llvm-native-release-user"
+    "preset": "release",
+    "compiler": "clang"
   },
   {
     "name": "windows-msvc-x64",
@@ -51,6 +56,7 @@
     "triplet": "x64-windows",
     "sdk": "windows-msvc-x64",
     "cnet": "windows-msvc-x64",
-    "preset": "msvc-release-user"
+    "preset": "release",
+    "compiler": "msvc"
   }
 ]

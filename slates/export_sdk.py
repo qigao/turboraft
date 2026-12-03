@@ -22,40 +22,20 @@ drivers = [platforms["toolchains"][c["id"]]["driver"] for c in platform["toolcha
            if c["vcpkgTriplet"] == triplet_root.name]
 when = {"os": platform["os"], "arch": platform["arch"], "driver": sorted(set(drivers))}
 
-# These are the target names exposed by the original find_package contract.
-aliases = {
-    "saltsbase_core": "Salts::Core", "cmeta_cstl": "CMeta::CSTL",
-    "cmeta_cmeta": "CMeta::CMeta", "cmeta_cflow": "CMeta::CFlow",
-    "saltsutils_databind": "Salts::DataBind", "saltscnet_crypto": "Salts::Crypto",
-    "saltscnet_cnet": "Salts::CNet", "chttp_app": "CHttp::App",
-    "turboraft_xxhash": "xxHash::xxhash",
-}
 libraries = {name: m for name, m in modules.items()
              if m["kind"] == "static" and not m.get("testOnly")}
-for name in libraries:
-    words = name.removeprefix("turboraft_").split("_")
-    aliases[name] = "TurboRaft::" + "".join(
-        {"cflow": "CFlow", "cnet": "CNet"}.get(word, word.title()) for word in words)
 
 targets = {}
-config = ["include_guard(DIRECTORY)",
-          'get_filename_component(_turboraft_prefix "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)']
 for name, module in libraries.items():
     archive = core_archive.name.replace("turboraft_core", name)
     public = module["public"].get("deps", [])
     private = [dep for dep in module.get("private", {}).get("deps", [])
                if dep != "turboraft_build_options"]
-    targets[name] = {"kind": "prebuilt", "when": when, "public": {
-        "requiredIncludeDirs": ["../../../include"], "libs": [f"../../../lib/{archive}"],
-        "deps": public}, "private": {"deps": private}}
-    links = [aliases[dep] for dep in public] + [f"$<LINK_ONLY:{aliases[dep]}>" for dep in private]
-    target = aliases[name]
-    config += [f"if(NOT TARGET {target})",
-               f"  add_library({target} STATIC IMPORTED)",
-               f"  set_target_properties({target} PROPERTIES",
-               f'    IMPORTED_LOCATION "${{_turboraft_prefix}}/lib/{archive}"',
-               '    INTERFACE_INCLUDE_DIRECTORIES "${_turboraft_prefix}/include"',
-               f'    INTERFACE_LINK_LIBRARIES "{";".join(links)}")', "endif()"]
+    targets[name] = {
+        "provider": {"root": "../../.."}, "when": when,
+        "public": {"requiredIncludeDirs": ["include"], "libs": [f"lib/{archive}"], "deps": public},
+        "private": {"deps": private},
+    }
 
 
 def sdk_dependency(name):
@@ -84,8 +64,3 @@ for name in libraries:
 
 output.mkdir(parents=True, exist_ok=True)
 (output / "module.json").write_text(json.dumps({"targets": targets}, indent=2) + "\n", encoding="utf-8")
-config.append("unset(_turboraft_prefix)")
-(output / "TurboRaftConfig.cmake").write_text("\n".join(config) + "\n", encoding="utf-8")
-version = read(root / "slate.json")["version"]
-template = (root / "slates/TurboRaftConfigVersion.cmake.in").read_text(encoding="utf-8")
-(output / "TurboRaftConfigVersion.cmake").write_text(template.replace("@VERSION@", version), encoding="utf-8")

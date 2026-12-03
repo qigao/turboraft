@@ -61,8 +61,13 @@ $versions -join "`n" | gh variable set TURBORAFT_CI_ENV --repo qigao/turboraft
 ```
 
 Each native job verifies the selected Salts release manifests, producer revisions
-and SDK archive digests, builds the selected CHttp and TurboDB tags against
-those SDKs, and uses Slate to build TurboRaft, run the formal tests and install the SDK.
+and SDK archive digests. Slate 0.1.21 installs the CHttp SDK and TurboDB's ORM
+and SQLite driver directly from the selected source tags against those SDKs.
+CHttp 0.2.0 and TurboDB 0.1.10 publish archives built against different Salts
+versions. Building both with the job's SDKs lets the control plane and ORM
+tests use one set of Salts libraries and retains the MSVC and sanitizer lanes.
+Slate 0.1.25 then builds the full TurboRaft graph, runs its formal tests and
+installs its SDK.
 
 The producer run for SaltsCNet 0.1.16 returns HTTP 404. For this version the
 restore step uses the six successful archive checks from the TurboRaft v0.3.2
@@ -99,7 +104,8 @@ and notices. Publication waits for all six jobs, including both sanitizer runs.
 The manifest identifies the source commit, producer run, dependency versions
 and each archive's byte size and SHA-256. Download the archive for the target
 architecture and compiler, verify its digest, then extract it. The extracted
-prefix contains the libraries, public headers, the Slate SDK manifest in `share/slate/turboraft` and the CMake consumer metadata in `lib/cmake/TurboRaft`.
+prefix contains the libraries, public headers and the Slate SDK manifest in
+`share/slate/turboraft/module.json`.
 
 ## Reporting validation
 
