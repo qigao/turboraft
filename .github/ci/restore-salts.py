@@ -21,7 +21,7 @@ def fetch(release, name):
 
 
 def qualify_producer(repo, manifest):
-    if repo == "salts-utils":
+    if repo in ("salts-utils", "chttp"):
         run_id = manifest["producer_run"]
         attempt = int(manifest["producer_attempt"])
     else:
@@ -34,14 +34,28 @@ def qualify_producer(repo, manifest):
     if repo == "salts-cnet":
         matched = run["head_sha"] == manifest["commit"]
     else:
-        tree = manifest["tree"] if repo == "salts-utils" else manifest["sourceTree"]
+        tree = manifest["tree"] if repo in ("salts-utils", "chttp") else manifest["sourceTree"]
         matched = api(repo, "git/commits/" + run["head_sha"])["tree"]["sha"] == tree
     if not matched:
         raise ValueError(f"{repo}: SDK producer did not qualify this source")
     return int(run_id)
 
 
-def restore(repo, key, profile):
+def qualify_chttp_sdk(sdk, manifest, upstream, cache):
+    embedded = sdk["sdk_manifest"]
+    if (not sdk["native_tests"] or
+            (embedded["version"], embedded["source"], embedded["profile"], embedded["vcpkg_cache_version"]) !=
+            (manifest["version"], manifest["commit"], sdk["profile"], cache)):
+        raise ValueError("chttp: SDK archive identity or native qualification mismatch")
+    for dependency in ("base", "cmeta", "cnet", "utils"):
+        recorded = embedded[dependency]
+        restored = upstream[dependency]
+        for field in ("version", "source", "producer", "sha256"):
+            if str(recorded[field]) != str(restored[field]):
+                raise ValueError(f"chttp: {dependency} SDK {field} differs from the restored archive")
+
+
+def restore(repo, key, profile, upstream):
     version = os.environ[key + "_VERSION"]
     release = api(repo, "releases/tags/v" + version)
     if release["draft"] or release["prerelease"] or release["tag_name"] != "v" + version:
@@ -67,17 +81,16 @@ def restore(repo, key, profile):
     else:
         deps = manifest["dependencies"]
         matched = (deps["SaltsBase"], deps["vcpkg-cache"]) == (base, cache)
-        if repo == "salts-utils":
-            matched = matched and (deps["CMeta"], deps["cmetaCommit"]) == (os.environ["CMETA_VERSION"], cmeta_commit)
+        if repo in ("salts-utils", "chttp"):
+            matched = matched and (deps["CMeta"], deps["cmetaCommit"]) == (
+                upstream["cmeta"]["version"], upstream["cmeta"]["source"]
+            )
+        if repo == "chttp":
+            matched = matched and (deps["SaltsCNet"], deps["SaltsUtils"]) == (
+                upstream["cnet"]["version"], upstream["utils"]["version"]
+            )
     if not matched:
         raise ValueError(f"{repo}: SDK composition differs from .env")
-
-    # CNet qualifies this instrumentation profile without publishing a release archive.
-    if repo == "salts-cnet" and profile == "linux-x64-asan-ubsan":
-        with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
-            print(f"SALTS_CNET_SOURCE_COMMIT={manifest['commit']}", file=output)
-            print(f"SALTS_CNET_PRODUCER={producer}", file=output)
-        return manifest["commit"]
 
     selector = "platform" if camel else "profile"
     sdk, = (entry for entry in manifest["sdks"] if entry[selector] == profile)
@@ -85,6 +98,8 @@ def restore(repo, key, profile):
         embedded = sdk["sdk_manifest"]
         if (embedded["base_version"], embedded["cache_version"]) != (base, cache):
             raise ValueError(f"{repo}: SDK archive composition differs from .env")
+    if repo == "chttp":
+        qualify_chttp_sdk(sdk, manifest, upstream, cache)
     archive, digest = fetch(release, sdk["file"])
     if digest != sdk["sha256"]:
         raise ValueError(f"{repo}: manifest digest differs from release asset")
@@ -98,7 +113,7 @@ def restore(repo, key, profile):
     with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
         print(f"{key}_ROOT={root.as_posix()}", file=output)
     print(f"{repo} {version} {profile} {digest}", flush=True)
-    return manifest["commit"]
+    return receipt
 
 
 if __name__ == "__main__":
@@ -109,7 +124,9 @@ if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("transport", module)
     transport = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(transport)
-    restore("salts-base", "SALTS_BASE", sdk_profile)
-    cmeta_commit = restore("cmeta", "CMETA", sdk_profile)
-    restore("salts-cnet", "SALTS_CNET", cnet_profile)
-    restore("salts-utils", "SALTS_UTILS", sdk_profile)
+    upstream = {}
+    upstream["base"] = restore("salts-base", "SALTS_BASE", sdk_profile, upstream)
+    upstream["cmeta"] = restore("cmeta", "CMETA", sdk_profile, upstream)
+    upstream["cnet"] = restore("salts-cnet", "SALTS_CNET", cnet_profile, upstream)
+    upstream["utils"] = restore("salts-utils", "SALTS_UTILS", sdk_profile, upstream)
+    restore("chttp", "CHTTP", sdk_profile, upstream)

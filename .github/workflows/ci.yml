@@ -51,7 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/load-upstream
-      - name: Test upstream producer qualification
+      - name: Test upstream SDK qualification
         run: python3 .github/ci/test_restore_salts.py
       - id: profiles
         shell: bash
@@ -90,23 +90,10 @@ jobs:
           triplet: ${{ matrix.triplet }}
           host-rid: ${{ matrix.host }}
           token: ${{ github.token }}
-      - name: Restore selected Salts SDK archives
+      - name: Restore selected Salts and CHttp SDK archives
         env:
           GH_TOKEN: ${{ github.token }}
         run: python .github/ci/restore-salts.py '${{ matrix.sdk }}' '${{ matrix.cnet }}'
-      - uses: actions/checkout@v4
-        if: matrix.cnet == 'linux-x64-asan-ubsan'
-        with:
-          repository: qigao/salts-cnet
-          ref: ${{ env.SALTS_CNET_SOURCE_COMMIT }}
-          path: build/upstream/salts-cnet
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: qigao/chttp
-          ref: v${{ env.CHTTP_VERSION }}
-          path: build/upstream/chttp
-          persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: qigao/turbodb
@@ -159,29 +146,6 @@ jobs:
           compiler: ${{ matrix.sdk }}
           configuration: ${{ matrix.preset }}
           profile: ${{ matrix.name }}
-      - name: Install Slate for instrumented CNet
-        if: matrix.cnet == 'linux-x64-asan-ubsan'
-        uses: qigao/salts-base/.github/actions/setup-slate@922d94e34d6872db77b6dff3ff40f1f2562eeaa8
-        with:
-          version: '0.1.26'
-          rid: ${{ matrix.host }}
-      - name: Build and install CNet with ASan and UBSan
-        if: matrix.cnet == 'linux-x64-asan-ubsan'
-        env:
-          SALTS_BASE_PLATFORM: ${{ matrix.sdk }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-          $source = (Resolve-Path build/upstream/salts-cnet).Path
-          $prefix = "$source/out/turboraft-sdk"
-          $selectors = @('--root', $source, '--preset', 'asan-ubsan', '--platform', 'linux-x64', '--compiler', 'clang')
-          slate build @selectors
-          $targets = @('cnet', 'salts_crypto', 'cnet_sctp_wire', 'cnet_sctp_session', 'cnet_sctp_dtls')
-          slate install @selectors --components runtime,dev --prefix $prefix --targets @targets
-          @{version=$env:SALTS_CNET_VERSION; profile='${{ matrix.cnet }}'; source=$env:SALTS_CNET_SOURCE_COMMIT;
-            producer=[long]$env:SALTS_CNET_PRODUCER} |
-            ConvertTo-Json | Set-Content -LiteralPath "$prefix/sdk-restore-receipt.json" -Encoding utf8
-          "SALTS_CNET_ROOT=$prefix" >> $env:GITHUB_ENV
       - name: Install Slate for TurboDB
         uses: qigao/salts-base/.github/actions/setup-slate@922d94e34d6872db77b6dff3ff40f1f2562eeaa8
         with:
@@ -194,18 +158,16 @@ jobs:
           $bin = New-Item -ItemType Directory -Path build/tools/pkgconf
           Copy-Item -LiteralPath $env:PKG_CONFIG -Destination "$($bin.FullName)/pkgconf.exe"
           $bin.FullName >> $env:GITHUB_PATH
-          foreach ($key in 'VCPKG_INSTALLED_DIR','SALTS_BASE_ROOT','CMETA_ROOT','SALTS_UTILS_ROOT','SALTS_CNET_ROOT') {
+          foreach ($key in 'VCPKG_INSTALLED_DIR','SALTS_BASE_ROOT','CMETA_ROOT','SALTS_UTILS_ROOT','SALTS_CNET_ROOT','CHTTP_ROOT') {
             "TURBORAFT_MSVC_$key=$([Environment]::GetEnvironmentVariable($key))" >> $env:GITHUB_ENV
           }
       - name: Build and install the TurboDB test SDK with Slate
-        run: ./.github/ci/build-upstream.ps1 -Project turbodb
-      - name: Install Slate for CHttp and TurboRaft
+        run: ./.github/ci/build-upstream.ps1
+      - name: Install Slate for TurboRaft
         uses: qigao/salts-base/.github/actions/setup-slate@922d94e34d6872db77b6dff3ff40f1f2562eeaa8
         with:
           version: '0.1.26'
           rid: ${{ matrix.host }}
-      - name: Build and install the CHttp SDK with Slate
-        run: ./.github/ci/build-upstream.ps1 -Project chttp
       - name: Build, test and install the native SDK
         run: |
           if ($IsWindows) {

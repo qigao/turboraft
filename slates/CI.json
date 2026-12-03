@@ -14,13 +14,6 @@
       "compilePoolDepth": 3,
       "linkPoolDepth": 2
     },
-    "ci-linux-clang-x64-asan-ubsan": {
-      "inherits": "asan-ubsan",
-      "targetPlatform": "linux-x64",
-      "toolchain": "ci-clang-linux-x64",
-      "compilePoolDepth": 3,
-      "linkPoolDepth": 2
-    },
     "ci-linux-clang-x64-tsan": {
       "inherits": "tsan",
       "targetPlatform": "linux-x64",

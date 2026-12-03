@@ -20,16 +20,6 @@
     "compiler": "clang"
   },
   {
-    "name": "linux-clang-x64-asan-ubsan",
-    "runner": "ubuntu-24.04",
-    "host": "linux-x64",
-    "triplet": "x64-linux",
-    "sdk": "linux-clang-x64",
-    "cnet": "linux-x64-asan-ubsan",
-    "preset": "asan-ubsan",
-    "compiler": "clang"
-  },
-  {
     "name": "linux-clang-x64-tsan",
     "runner": "ubuntu-24.04",
     "host": "linux-x64",

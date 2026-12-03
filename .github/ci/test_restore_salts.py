@@ -35,5 +35,28 @@ class ProducerQualification(unittest.TestCase):
             api.assert_called_once_with("salts-cnet", "actions/runs/123/attempts/2")
 
 
+class CHttpSdkQualification(unittest.TestCase):
+    def test_rejects_a_different_archive_with_the_same_dependency_version(self):
+        receipt = {"version": "1.0.0", "source": "tagged", "producer": 123, "sha256": "selected"}
+        upstream = {key: dict(receipt) for key in ("base", "cmeta", "cnet", "utils")}
+        manifest = {"version": "0.2.3", "commit": "chttp-tagged"}
+        sdk = {
+            "profile": "linux-clang-x64-tsan",
+            "native_tests": True,
+            "sdk_manifest": {
+                **upstream,
+                "version": "0.2.3",
+                "source": "chttp-tagged",
+                "profile": "linux-clang-x64-tsan",
+                "vcpkg_cache_version": "0.1.9",
+                "cnet": {**receipt, "producer": "123", "profile": "linux-clang-x64-tsan"},
+            },
+        }
+        restore.qualify_chttp_sdk(sdk, manifest, upstream, "0.1.9")
+        sdk["sdk_manifest"]["cnet"]["sha256"] = "different"
+        with self.assertRaisesRegex(ValueError, "cnet SDK sha256 differs"):
+            restore.qualify_chttp_sdk(sdk, manifest, upstream, "0.1.9")
+
+
 if __name__ == "__main__":
     unittest.main()

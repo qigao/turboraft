@@ -64,12 +64,12 @@ Restore the pinned [re2c](dependencies/re2c.lock.json) and
 `TURBORAFT_RE2C_ROOT` and `LEMON_ROOT` to their receipt roots. Lemon uses
 the template from that same package.
 
-[Native CI](docs/SUPPORTED_PLATFORMS.md) verifies the upstream release inputs
-and builds the pinned CHttp and TurboDB tags with their Slate presets against
-the same Salts SDKs used by TurboRaft. Use the resulting installation prefixes
-for `CHTTP_ROOT` and `TURBODB_ROOT`, or the corresponding `TURBORAFT_MSVC_*`
-roots for MSVC. The CI script shows the SDK install commands and targets.
-[Upstream build script](.github/ci/build-upstream.ps1)
+[Native CI](docs/SUPPORTED_PLATFORMS.md) restores the matching published CHttp
+SDK and validates it against the selected Salts SDK archives. Use that SDK
+prefix for `CHTTP_ROOT`, or `TURBORAFT_MSVC_CHTTP_ROOT` for MSVC. The
+[TurboDB build script](.github/ci/build-upstream.ps1) installs the ORM and
+SQLite driver from the pinned tag for CI. For a local build, set `TURBODB_ROOT`
+or `TURBORAFT_MSVC_TURBODB_ROOT` to the matching TurboDB SDK prefix.
 The four release archives and checksums are on [GitHub Releases](https://github.com/qigao/turboraft/releases).
 
 ### Source builds

@@ -259,9 +259,8 @@
 - SaltsUtils 0.1.16 的 Jinja SDK 使用 `jinja` 库，并依赖 Base 的
   `unicode` 运行库。节点配置通过 `DataBindObject` 保留严格 JSON
   标量校验和未知字段拒绝。配置存活期间，DataBind 对象拥有借用的路径字符串。
-- CNet 0.1.29 发布归档覆盖普通和 TSAN 规格。ASan/UBSan 规格从发布清单
-  与生产者 CI 共同确认的提交构建，使用 CNet 自己的 `asan-ubsan` preset。
-  Linux ARM64、ASan/UBSan、TSAN 和 Windows MSVC 已通过
+- CNet 0.1.29 发布归档覆盖普通和 TSan 规格。Linux ARM64、TSan 和
+  Windows MSVC 的 CNet 0.1.29 迁移结果见
   [TurboRaft CI](https://github.com/qigao/turboraft/actions/runs/47112844927)。
 - Slate 0.1.21 的归档命令会向 GNU `gcc-ar` 传入不兼容的响应文件参数。
   TurboDB 0.1.12 的 GCC 工具链显式使用 `llvm-ar`，对应的 Linux GCC
@@ -277,3 +276,14 @@
 
 - TurboRaft 的 SaltsBase、CMeta、SaltsCNet 和 SaltsUtils 版本检查统一读取 `sdk-restore-receipt.json`。验证过发布清单、生产者和归档摘要后，CI 恢复脚本生成此回执。已发布归档保持原样。
 - 本机从锁定发布恢复了新的 MSVC SDK 根和 LLVM-MinGW 的 SaltsBase 根。使用新回执后，`slate test --preset tests` 和 `slate test --preset tests-msvc` 各通过 60 项。
+
+## CHttp 0.2.3 发布 SDK
+
+- CI 从 CHttp 发布清单恢复五个原生规格。SaltsCNet 在发布索引与 CHttp
+  内嵌回执中的规格名称可能不同，例如 `linux-x64-tsan` 与
+  `linux-clang-x64-tsan`。按版本、源提交、生产者和 SHA-256 核对同一归档。
+  CHttp 发布清单记录生产者 run `47129070435` 的成功 attempt 2。
+- 本机通过 `python -B .github/ci/restore-salts.py <sdk> <cnet>` 恢复五个 CI
+  规格及 Windows LLVM-MinGW，验证了正式归档与 Salts SDK 的依赖摘要。
+  Slate 0.1.26 的 LLVM-MinGW `tests` 完成完整构建、60 项测试和 dev 安装。
+  同一 Slate 版本的 `release-msvc` 完成构建和 dev 安装。

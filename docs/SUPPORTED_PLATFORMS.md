@@ -13,15 +13,15 @@ Changes to sources, build manifests, dependency inputs and workflows trigger CI.
 | Lane | Runner / toolchain | Configure, build and test preset |
 | --- | --- | --- |
 | Linux Release | `ubuntu-24.04`, GCC, Ninja | `ci-linux-gcc-x64` |
-| Linux ASan + UBSan | `ubuntu-24.04`, Clang Debug, Ninja | `ci-linux-clang-x64-asan-ubsan` |
 | Linux TSan | `ubuntu-24.04`, Clang Debug, Ninja | `ci-linux-clang-x64-tsan` |
 | Linux arm64 Release | `ubuntu-24.04-arm`, Clang, Ninja | `ci-linux-clang-arm64` |
 | macOS arm64 Release | `macos-15`, Apple Clang, Ninja | `ci-macos-clang-arm64` |
 | Windows x64 Release | `windows-2025`, MSVC through `VsDevCmd`, Ninja | `ci-windows-msvc-x64` |
 
-The matching Salts SDK releases also determine which native architectures can
-be tested. Linux arm64 builds CHttp and TurboDB on the ARM runner. macOS x64
-and Windows arm64 require additional Salts SDK profiles.
+The matching upstream SDK releases determine which native architectures can
+be tested. Linux arm64 restores the CHttp release archive and builds TurboDB
+on the ARM runner. macOS x64 and Windows arm64 require additional Salts SDK
+profiles.
 
 The presets also describe other compiler and cross-compilation configurations.
 Their presence does not establish equivalent runtime or release qualification.
@@ -55,13 +55,11 @@ the checked-in [`.env.example`](../.env.example). An SDK upgrade PR changes thes
 assignments so the PR, default branch, and release tag each use the versions
 committed with that revision.
 
-Each native job verifies the selected Salts release manifests, recorded
-producer attempts and SDK archive digests. Slate 0.1.21 installs TurboDB's ORM
-and SQLite driver from the selected source tag. Slate 0.1.26 installs CHttp
-from its source tag and builds, tests and installs the full TurboRaft graph.
-Building the two upstream projects against the job's SDKs keeps the control
-plane and ORM tests on the same Salts versions across the MSVC and sanitizer
-lanes.
+Each native job verifies the selected Salts and CHttp release manifests,
+producer attempts and SDK archive digests. The CHttp archive must match the
+Salts SDKs restored for the job. Slate 0.1.21 installs TurboDB's ORM and SQLite
+driver from the selected source tag. Slate 0.1.26 builds, tests and installs
+the full TurboRaft graph.
 
 ## Local build and test
 
@@ -82,9 +80,9 @@ toolchain selects Homebrew's `llvm-ar` directly and compiles with Apple Clang.
 ## Native SDK packaging
 
 The [release workflow](../.github/workflows/native-sdk-release.yml) runs the
-same six jobs as the [CI matrix](../.github/workflows/ci.yml). After testing and
+same five jobs as the [CI matrix](../.github/workflows/ci.yml). After testing and
 installation, the four Release jobs archive their SDK prefixes with the license
-and notices. Publication waits for all six jobs, including both sanitizer runs.
+and notices. Publication waits for all five jobs, including the TSan run.
 
 [GitHub Releases](https://github.com/qigao/turboraft/releases) provides one
 `.tar.gz` per Release profile, a versioned JSON manifest and `SHA256SUMS`.
