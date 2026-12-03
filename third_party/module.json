@@ -29,7 +29,7 @@
             "libs": ["lib/salts.lib"],
             "requiredIncludeDirs": ["include"]
           },
-          "runtimeBins": ["bin/salts.dll"]
+          "runtimeBins": ["bin/libsalts.dll"]
         },
         {
           "when": {
@@ -64,7 +64,7 @@
           },
           "provider": {"root": "${envPath:TURBORAFT_MSVC_SALTS_BASE_ROOT}"},
           "public": {
-            "libs": ["lib/saltscore_tinytest.lib"],
+            "libs": ["lib/tinytest.lib"],
             "requiredIncludeDirs": ["include"]
           }
         },
@@ -74,7 +74,7 @@
           },
           "provider": {"root": "${envPath:SALTS_BASE_ROOT}"},
           "public": {
-            "libs": ["lib/libsaltscore_tinytest.a"],
+            "libs": ["lib/libtinytest.a"],
             "requiredIncludeDirs": ["include"]
           }
         }
