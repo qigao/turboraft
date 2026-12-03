@@ -176,7 +176,8 @@ jobs:
           $prefix = "$source/out/turboraft-sdk"
           $selectors = @('--root', $source, '--preset', 'asan-ubsan', '--platform', 'linux-x64', '--compiler', 'clang')
           slate build @selectors
-          slate install @selectors --components runtime,dev --prefix $prefix --targets cnet,salts_crypto,cnet_sctp_wire,cnet_sctp_session,cnet_sctp_dtls
+          $targets = @('cnet', 'salts_crypto', 'cnet_sctp_wire', 'cnet_sctp_session', 'cnet_sctp_dtls')
+          slate install @selectors --components runtime,dev --prefix $prefix --targets @targets
           @{version=$env:SALTS_CNET_VERSION; profile='${{ matrix.cnet }}'; source=$env:SALTS_CNET_SOURCE_COMMIT;
             producer=[long]$env:SALTS_CNET_PRODUCER} |
             ConvertTo-Json | Set-Content -LiteralPath "$prefix/sdk-restore-receipt.json" -Encoding utf8

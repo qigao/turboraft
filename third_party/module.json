@@ -527,9 +527,37 @@
         }
       ]
     },
-    "saltsutils_jinja_cmeta": {
+    "saltsbase_unicode": {
+      "variants": [
+        {
+          "when": {"os": "windows", "driver": "llvm-mingw"},
+          "provider": {"root": "${envPath:SALTS_BASE_ROOT}"},
+          "public": {"libs": ["lib/libunicode.dll.a"]},
+          "runtimeBins": ["bin/libunicode.dll"]
+        },
+        {
+          "when": {"os": "windows", "driver": "msvc"},
+          "provider": {"root": "${envPath:TURBORAFT_MSVC_SALTS_BASE_ROOT}"},
+          "public": {"libs": ["lib/unicode.lib"]},
+          "runtimeBins": ["bin/libunicode.dll"]
+        },
+        {
+          "when": {"os": ["linux", "android"]},
+          "provider": {"root": "${envPath:SALTS_BASE_ROOT}"},
+          "public": {"libs": ["lib/libunicode.so"]},
+          "runtimeBins": ["lib/libunicode.so"]
+        },
+        {
+          "when": {"os": "macos"},
+          "provider": {"root": "${envPath:SALTS_BASE_ROOT}"},
+          "public": {"libs": ["lib/libunicode.dylib"]},
+          "runtimeBins": ["lib/libunicode.dylib"]
+        }
+      ]
+    },
+    "saltsutils_jinja": {
       "public": {
-        "deps": ["saltsbase_core", "cmeta_cmeta"]
+        "deps": ["saltsbase_core", "saltsbase_unicode", "cmeta_cmeta", "cmeta_cstl"]
       },
       "variants": [
         {
@@ -539,10 +567,10 @@
           },
           "provider": {"root": "${envPath:SALTS_UTILS_ROOT}"},
           "public": {
-            "libs": ["lib/libjinja_cmeta.dll.a"],
-            "requiredIncludeDirs": ["include"]
+            "libs": ["lib/libjinja.dll.a"],
+            "requiredIncludeDirs": ["include/jinja"]
           },
-          "runtimeBins": ["bin/libjinja_cmeta.dll"]
+          "runtimeBins": ["bin/libjinja.dll"]
         },
         {
           "when": {
@@ -551,10 +579,10 @@
           },
           "provider": {"root": "${envPath:TURBORAFT_MSVC_SALTS_UTILS_ROOT}"},
           "public": {
-            "libs": ["lib/jinja_cmeta.lib"],
-            "requiredIncludeDirs": ["include"]
+            "libs": ["lib/jinja.lib"],
+            "requiredIncludeDirs": ["include/jinja"]
           },
-          "runtimeBins": ["bin/jinja_cmeta.dll"]
+          "runtimeBins": ["bin/jinja.dll"]
         },
         {
           "when": {
@@ -562,10 +590,10 @@
           },
           "provider": {"root": "${envPath:SALTS_UTILS_ROOT}"},
           "public": {
-            "libs": ["lib/libjinja_cmeta.so"],
-            "requiredIncludeDirs": ["include"]
+            "libs": ["lib/libjinja.so"],
+            "requiredIncludeDirs": ["include/jinja"]
           },
-          "runtimeBins": ["lib/libjinja_cmeta.so"]
+          "runtimeBins": ["lib/libjinja.so"]
         },
         {
           "when": {
@@ -573,10 +601,10 @@
           },
           "provider": {"root": "${envPath:SALTS_UTILS_ROOT}"},
           "public": {
-            "libs": ["lib/libjinja_cmeta.dylib"],
-            "requiredIncludeDirs": ["include"]
+            "libs": ["lib/libjinja.dylib"],
+            "requiredIncludeDirs": ["include/jinja"]
           },
-          "runtimeBins": ["lib/libjinja_cmeta.dylib"]
+          "runtimeBins": ["lib/libjinja.dylib"]
         }
       ]
     },
@@ -821,11 +849,11 @@
       "private": {
         "deps": ["saltsutils_databind"]
       },
-      "runtimeDeps": ["saltsutils_jinja_cmeta"],
+      "runtimeDeps": ["saltsutils_jinja"],
       "variants": [
         {
           "when": {"os": "linux"},
-          "private": {"deps": ["saltsutils_jinja_cmeta"]}
+          "private": {"deps": ["saltsutils_jinja"]}
         },
         {
           "when": {
