@@ -13,7 +13,7 @@ typedef struct tr_node_members {
 
 struct tr_raft_node_config {
     DataBind *codec;
-    DataBindRecord *record;
+    DataBindObject *record;
     tr_raft_node_settings_t settings;
     tr_raft_group_assignment_t *assignments;
     tr_raft_node_group_config_t *groups;
@@ -88,7 +88,7 @@ static const char *tr_node_string(const DataBindValue *v)
     size_t length;
     if (data_bind_value_get_string(v, &s, &length) != DATA_BIND_OK || s == NULL ||
         memchr(s, 0, length) != NULL) return NULL;
-    return s; /* DataBind owns a NUL-terminated string, stable until record_free. */
+    return s; /* The configuration's DataBind object owns this NUL-terminated string. */
 }
 
 static int tr_node_convert(tr_raft_node_config_t *c)
@@ -157,17 +157,19 @@ int tr_raft_node_config_parse(const char *json, size_t size,
 {
     tr_raft_node_config_t *c;
     DataBindStatus status;
-    DataBindJsonOptions options = DATA_BIND_JSON_OPTIONS_INIT;
+    DataBindObjectOptions options = DATA_BIND_OBJECT_OPTIONS_INIT;
     int result;
     if (out == NULL) return SALTS_EINVAL;
     *out = NULL;
     if (json == NULL || size == 0U || size > TR_RAFT_NODE_CONFIG_MAX_BYTES) return SALTS_EINVAL;
     c = calloc(1U, sizeof(*c));
     if (c == NULL) return SALTS_ENOMEM;
-    options.flags = DATA_BIND_JSON_BIND_EXACT_SCALAR_TOKENS | DATA_BIND_JSON_BIND_REJECT_UNKNOWN_FIELDS;
+    options.flags = DATA_BIND_OBJECT_REQUIRE_RECORD | DATA_BIND_OBJECT_JSON_EXACT_SCALAR_TOKENS |
+                    DATA_BIND_OBJECT_JSON_REJECT_UNKNOWN_FIELDS;
     status = data_bind_create_from_text(tr_node_schema, sizeof(tr_node_schema) - 1U, &c->codec, error);
     if (status == DATA_BIND_OK)
-        status = data_bind_record_from_json_ex(c->codec, "RaftNodeConfig", json, size, &options, &c->record, error);
+        status = data_bind_object_from(c->codec, "RaftNodeConfig", DATA_BIND_FORMAT_JSON,
+                                       json, size, &options, &c->record, error);
     result = status == DATA_BIND_OK ? tr_node_convert(c) :
         status == DATA_BIND_ERR_OOM ? SALTS_ENOMEM : SALTS_EINVAL;
     if (result != SALTS_OK) { tr_raft_node_config_destroy(c); return result; }
@@ -211,7 +213,7 @@ void tr_raft_node_config_destroy(tr_raft_node_config_t *c)
     free(c->assignments);
     free(c->groups);
     free(c->members);
-    data_bind_record_free(c->record);
+    data_bind_object_free(c->record);
     data_bind_free(c->codec);
     free(c);
 }
