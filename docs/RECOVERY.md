@@ -11,7 +11,7 @@ TurboRaft keeps one durable fact source set per Raft group:
 
 Quiesce and close the storage instance before copying files. Copy the durable
 `<prefix>.manifest`, every WAL segment in its authoritative live range, and
-every referenced snapshot file as one backup set. The manifest is mandatory:
+the latest committed snapshot image, if present, as one backup set. The manifest is mandatory:
 the live-retention bound does not identify the store's monotonic segment
 sequence, so enumerating only low-numbered files can lose authoritative data.
 Record the TurboRaft version, node ID, cluster ID, and backup time beside that
@@ -25,7 +25,7 @@ flight. For online backup, at the single Service owner-loop boundary:
    `SALTS_EBUSY` until no Ready, unread read state, or retrying journal
    compaction remains.
 2. Close the caller-owned WAL storage, then copy the manifest, its live WAL
-   range, and referenced snapshot files as one set.
+   range, and current snapshot image as one set.
 3. Reopen the WAL and call `tr_raft_service_resume_backup()` with its fresh
    `tr_raft_storage_t` adapter before restarting ingress.
 
@@ -37,8 +37,10 @@ available. Service never closes, copies, or reopens caller-owned WAL files.
 
 `tr_raft_wal_storage_open()` requires consecutive segment numbers and
 transaction predecessor IDs. It validates segment headers, frame sizes,
-transaction checksums, Raft index/term invariants, snapshot metadata, and the
-snapshot payload checksum.
+transaction checksums, Raft index/term invariants, and snapshot metadata.
+After replay, it verifies the current snapshot image against its recorded
+checksum and, when present, digest. Earlier records can refer to images
+already deleted after their replacements committed.
 
 A partial final transaction is an uncommitted torn tail and is truncated.
 Checksum mismatch, missing committed snapshot data, sequence gaps, or invalid

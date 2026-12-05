@@ -68,9 +68,11 @@ writes the self-contained snapshot checkpoint as the first transaction of the
 new segment. Only after that transaction is fsynced are older segments removed.
 Recovery may therefore begin at a segment number greater than one—even a
 sequence far beyond `max_live_segments`—but such a segment must begin with a valid
-checkpoint. If an unmatched suffix remains,
+checkpoint. If a matching suffix remains,
 the older segments stay authoritative until a later complete checkpoint can
-reclaim them.
+reclaim them. Once a replacement snapshot commits, storage can delete its
+predecessor's image. Recovery replays the metadata of each snapshot in order
+and reads the image for the latest committed snapshot.
 
 ## Deterministic durability fault boundary
 
