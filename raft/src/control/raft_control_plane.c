@@ -39,7 +39,7 @@ cmeta_reflect_data(tr_raft_control_plane_t, "turboraft.ControlPlane",
 cmeta_component_empty(TurboRaftControlComponent);
 
 typedef struct tr_control_rpc_error {
-    uint32_t kind;
+    int64_t kind;
     StatusUnavailable_t payload;
 } tr_control_rpc_error_t;
 
@@ -295,7 +295,7 @@ static int tr_control_prepare_rpc(tr_raft_control_plane_t *plane)
     plane->native_binding.error_param_index = 2U;
     plane->native_binding.error_envelope_bytes = sizeof(tr_control_rpc_error_t);
     plane->native_binding.error_kind_offset = offsetof(tr_control_rpc_error_t, kind);
-    plane->native_binding.error_kind_bytes = sizeof(uint32_t);
+    plane->native_binding.error_kind_bytes = sizeof(((tr_control_rpc_error_t *)0)->kind);
     plane->execution = (DataBindNativeExecution){
         sizeof(DataBindNativeExecution), DATA_BIND_NATIVE_EXECUTION_ABI_VERSION,
         &tr_control_rpc__function_meta, &tr_control_rpc__function_abi_meta,

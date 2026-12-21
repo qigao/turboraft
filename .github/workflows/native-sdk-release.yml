@@ -70,4 +70,4 @@ jobs:
           gh release create "v$RELEASE_VERSION" ./*.tar.gz ./*-manifest.json SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "TurboRaft $RELEASE_VERSION" --generate-notes \
-            --notes "Native Slate SDKs for Linux x64 and arm64, macOS arm64, and Windows x64. Select your compiler and architecture, verify the archive against SHA256SUMS, and extract it as the SDK prefix. The release manifest records the required upstream versions."
+            --notes "Native Slate SDKs for Linux x64 (GCC and Clang), Linux arm64, macOS arm64 and Windows x64 (MSVC and LLVM-MinGW). Verify the selected archive against SHA256SUMS and match its upstream SDK digests in the release manifest."
