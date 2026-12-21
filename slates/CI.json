@@ -1,5 +1,19 @@
 {
   "presets": {
+    "ci-linux-clang-x64": {
+      "inherits": "tests",
+      "targetPlatform": "linux-x64",
+      "toolchain": "ci-clang-linux-x64",
+      "compilePoolDepth": 3,
+      "linkPoolDepth": 2
+    },
+    "ci-windows-llvm-mingw-x64": {
+      "inherits": "tests",
+      "targetPlatform": "windows-x64",
+      "toolchain": "llvm-mingw-x64",
+      "compilePoolDepth": 3,
+      "linkPoolDepth": 2
+    },
     "ci-linux-gcc-x64": {
       "inherits": "tests",
       "targetPlatform": "linux-x64",

@@ -1,5 +1,15 @@
 [
   {
+    "name": "linux-clang-x64",
+    "runner": "ubuntu-24.04",
+    "host": "linux-x64",
+    "triplet": "x64-linux",
+    "sdk": "linux-clang-x64",
+    "cnet": "linux-x64",
+    "preset": "release",
+    "compiler": "clang"
+  },
+  {
     "name": "linux-gcc-x64",
     "runner": "ubuntu-24.04",
     "host": "linux-x64",
@@ -48,6 +58,16 @@
     "cnet": "macos-arm64",
     "preset": "release",
     "compiler": "clang"
+  },
+  {
+    "name": "windows-llvm-mingw-x64",
+    "runner": "windows-2025",
+    "host": "windows-x64",
+    "triplet": "qigao-x64-windows-llvm-mingw",
+    "sdk": "windows-llvm-mingw-x64",
+    "cnet": "windows-x64",
+    "preset": "release",
+    "compiler": "llvm-mingw"
   },
   {
     "name": "windows-msvc-x64",

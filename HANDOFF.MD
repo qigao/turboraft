@@ -1,5 +1,23 @@
 # 依赖恢复与配置边界
 
+## 同版本 SDK 重发与控制面绑定
+
+- TurboRaft 0.3.4 选择的 CMeta 0.1.15、SaltsUtils 0.1.16 使用了较早的
+  SaltsBase 0.1.17。Windows MSVC 的旧 Base 摘要前缀为 `2a58b5a9e027`，
+  当前发布包为 `b130f334a78d`。仅比较版本会漏掉这类变化。用
+  [恢复脚本](.github/ci/restore-salts.py)校验 CMeta、SaltsUtils 内嵌的
+  Base 回执和 SaltsUtils 的 CMeta 回执，整组更新到配套发布。
+  CNet 0.1.31 清单记录的是缓存源码提交，不能当成二进制缓存版本号。
+- 若控制面注册时报 `Typed-error Service native envelope metadata is incomplete`，
+  核对 DataBind 生成的错误类型和 CHttp 原生绑定描述。CHttp 0.2.9 要求
+  `int64_t` 判别字段，结构体与 `error_kind_bytes` 必须同步。ORM 测试使用
+  TurboDB 0.1.18 公开的 `TURBODB_ABI_VERSION`。
+- 用 [CI 入口](.github/ci/qualify-native.ps1)分别执行
+  `ci-windows-llvm-mingw-x64`、`ci-windows-msvc-x64`，为每套工具链指定独立
+  `-BuildDir`，MSVC 通过 `WithVs.cmd` 启动。两套本地测试各 60/60 通过。
+  用 `python .github/ci/release-manifest.py --pack <profile> --stage <BuildDir>/stage`
+  检查对应归档。两套 Windows 归档内的四份 Salts 回执均与 TurboDB 0.1.18 匹配。
+
 ## vcpkg-cache 发布锁
 
 - `cmake/dependencies/*.lock.json` 是 `github-release` 描述，不是 `locked` 的输入。

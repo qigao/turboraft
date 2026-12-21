@@ -10,6 +10,7 @@ vcpkg_installed/
 conan-cache/
 coverage.xml
 .codegraph/
+__pycache__/
 .ci/
 packaging/nuget/obj/
 
@@ -76,4 +77,3 @@ Thumbs.db
 .codex-*
 .claude
 .agent
- 

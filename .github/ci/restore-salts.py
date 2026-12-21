@@ -3,6 +3,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tarfile
@@ -41,7 +42,15 @@ def qualify_producer(repo, manifest):
     return int(run_id)
 
 
-def restore(repo, key, profile):
+def require_input(repo, sdk, name, receipt):
+    # A release may have been rebuilt under the same version. Match the
+    # dependency actually used by the producer, including its archive.
+    upstream = sdk["sdk_manifest"][name]
+    if any(upstream[k] != receipt[k] for k in ("version", "profile", "source", "producer", "sha256")):
+        raise ValueError(f"{repo}: {name} input differs from the selected SDK receipt")
+
+
+def restore(repo, key, profile, *, base_input=None, cmeta_input=None, cnet_input=None):
     version = os.environ[key + "_VERSION"]
     release = api(repo, "releases/tags/v" + version)
     if release["draft"] or release["prerelease"] or release["tag_name"] != "v" + version:
@@ -63,12 +72,19 @@ def restore(repo, key, profile):
     if repo == "salts-base":
         matched = manifest["dependencies"]["release"] == "v" + cache
     elif repo == "salts-cnet":
-        matched = (manifest["base_version"], manifest["cache_version"]) == (base, cache)
+        # CNet publishes a cache source commit, independent of our binary bundle.
+        source = manifest["cache_source"]
+        matched = (manifest["base_version"] == base and re.fullmatch(r"[0-9a-f]{40}", source)
+                   and api("vcpkg-cache", f"git/commits/{source}")["sha"] == source)
     else:
         deps = manifest["dependencies"]
         matched = (deps["SaltsBase"], deps["vcpkg-cache"]) == (base, cache)
+        if repo == "cmeta":
+            matched = matched and (deps["SaltsCNet"], deps["SaltsCNetSource"]) == (
+                cnet_input["version"], cnet_input["source"])
         if repo == "salts-utils":
-            matched = matched and (deps["CMeta"], deps["cmetaCommit"]) == (os.environ["CMETA_VERSION"], cmeta_commit)
+            matched = matched and (deps["CMeta"], deps["cmetaCommit"]) == (
+                cmeta_input["version"], cmeta_input["source"])
     if not matched:
         raise ValueError(f"{repo}: SDK composition differs from .env")
 
@@ -77,18 +93,29 @@ def restore(repo, key, profile):
         with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
             print(f"SALTS_CNET_SOURCE_COMMIT={manifest['commit']}", file=output)
             print(f"SALTS_CNET_PRODUCER={producer}", file=output)
-        return manifest["commit"]
+        return {"version": version, "source": manifest["commit"]}
 
     selector = "platform" if camel else "profile"
     sdk, = (entry for entry in manifest["sdks"] if entry[selector] == profile)
+    if repo in ("cmeta", "salts-utils"):
+        require_input(repo, sdk, "base", base_input)
+    if repo == "cmeta":
+        embedded = sdk["sdk_manifest"]
+        if (embedded["core_test_version"], embedded["core_test_ref"]) != (
+                cnet_input["version"], cnet_input["source"]):
+            raise ValueError(f"{repo}: tested CNet source differs from selected release")
+    if repo == "salts-utils":
+        require_input(repo, sdk, "cmeta", cmeta_input)
     if repo == "salts-cnet":
         embedded = sdk["sdk_manifest"]
-        if (embedded["base_version"], embedded["cache_version"]) != (base, cache):
+        if (embedded["base_version"], embedded["cache_source"], embedded["source"],
+                embedded["profile"], embedded["version"], embedded["triplet"]) != (
+                base, source, manifest["commit"], profile, version, os.environ["VCPKG_TARGET_TRIPLET"]):
             raise ValueError(f"{repo}: SDK archive composition differs from .env")
     archive, digest = fetch(release, sdk["file"])
-    if digest != sdk["sha256"]:
-        raise ValueError(f"{repo}: manifest digest differs from release asset")
-    root = Path("build/dependencies", f"{repo}-{version}-{profile}").resolve()
+    if digest != sdk["sha256"] or archive.stat().st_size != sdk["sizeBytes"]:
+        raise ValueError(f"{repo}: manifest size or digest differs from release asset")
+    root = Path("build/dependencies", f"{repo}-{version}-{profile}-{digest[:12]}").resolve()
     root.mkdir(parents=True)
     with tarfile.open(archive) as package:
         package.extractall(root, filter="data")
@@ -98,18 +125,18 @@ def restore(repo, key, profile):
     with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
         print(f"{key}_ROOT={root.as_posix()}", file=output)
     print(f"{repo} {version} {profile} {digest}", flush=True)
-    return manifest["commit"]
+    return receipt
 
 
 if __name__ == "__main__":
     sdk_profile, cnet_profile = sys.argv[1:]
     downloads = Path("build/sdk-downloads")
-    downloads.mkdir(parents=True)
+    downloads.mkdir(parents=True, exist_ok=True)
     module = Path(os.environ["VCPKG_CACHE_REPOSITORY_ROOT"], "scripts/setup-compiler-toolchain.py")
     spec = importlib.util.spec_from_file_location("transport", module)
     transport = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(transport)
-    restore("salts-base", "SALTS_BASE", sdk_profile)
-    cmeta_commit = restore("cmeta", "CMETA", sdk_profile)
-    restore("salts-cnet", "SALTS_CNET", cnet_profile)
-    restore("salts-utils", "SALTS_UTILS", sdk_profile)
+    base = restore("salts-base", "SALTS_BASE", sdk_profile)
+    cnet = restore("salts-cnet", "SALTS_CNET", cnet_profile)
+    cmeta = restore("cmeta", "CMETA", sdk_profile, base_input=base, cnet_input=cnet)
+    restore("salts-utils", "SALTS_UTILS", sdk_profile, base_input=base, cmeta_input=cmeta)

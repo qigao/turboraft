@@ -74,7 +74,7 @@ static orm_connection_t *app_open(const char *path,
     }
     memset(&load, 0, sizeof(load));
     load.struct_size = (uint32_t)sizeof(load);
-    load.abi_version = ORM_RUNTIME_ABI_VERSION;
+    load.abi_version = TURBODB_ABI_VERSION;
     load.module_path = orm_view(plugin);
     load.expected_driver_id = orm_view("sqlite");
     if (orm_runtime_load_driver(runtime, &load, &error) != ORM_STATUS_OK) {

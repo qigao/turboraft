@@ -1,4 +1,4 @@
-name: Windows MSVC Release
+name: Windows x64 Release
 
 on:
   workflow_call:

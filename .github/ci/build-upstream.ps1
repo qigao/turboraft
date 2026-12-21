@@ -9,6 +9,11 @@ $PSNativeCommandUseErrorActionPreference = $true
 $withVs = Join-Path $PSScriptRoot 'WithVs.cmd'
 
 $env:TURBODB_RE2C_ROOT = $env:TURBORAFT_RE2C_ROOT
+if ($Project -eq 'chttp') {
+    $cmeta = Get-Content -Raw -LiteralPath "$env:CMETA_ROOT/sdk-restore-receipt.json" | ConvertFrom-Json
+    $env:CMETA_REF = $cmeta.source
+    $env:CHTTP_SDK_PROFILE = $cmeta.profile
+}
 $preset = $env:NATIVE_PRESET
 if ($env:NATIVE_COMPILER -eq 'msvc') {
     $preset = @{chttp = 'msvc-release'; turbodb = 'release-msvc'}[$Project]
@@ -19,7 +24,7 @@ if ($env:NATIVE_COMPILER -eq 'msvc') {
 
 function Install-Upstream([string]$Project, [string]$Preset, [string[]]$TargetArgs) {
     $root = (Resolve-Path -LiteralPath "build/upstream/$Project").Path
-    $prefix = (Join-Path $root 'out/turboraft-sdk').Replace('\','/')
+    $prefix = (Join-Path $root "out/turboraft-sdk-$env:NATIVE_COMPILER").Replace('\','/')
     $installArgs = @('install', '--root', $root, '--preset', $Preset, '--compiler', $env:NATIVE_COMPILER,
                      '--components', 'runtime,dev', '--prefix', $prefix) + $TargetArgs
     if ($env:NATIVE_COMPILER -eq 'msvc') { & $withVs slate @installArgs }

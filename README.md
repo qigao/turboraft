@@ -40,7 +40,7 @@ the bytes.
 
 ## Dependencies
 
-TurboRaft builds with Slate 0.1.25, Ninja, Python 3.10 or later, and a C11
+Native CI builds with Slate 0.1.26, Ninja, Python 3.12 and a C11
 toolchain. Install pkgconf on the host for the vcpkg dependency provider.
 
 ### Upstream dependency versions
@@ -70,7 +70,15 @@ the same Salts SDKs used by TurboRaft. Use the resulting installation prefixes
 for `CHTTP_ROOT` and `TURBODB_ROOT`, or the corresponding `TURBORAFT_MSVC_*`
 roots for MSVC. The CI script shows the SDK install commands and targets.
 [Upstream build script](.github/ci/build-upstream.ps1)
-The four release archives and checksums are on [GitHub Releases](https://github.com/qigao/turboraft/releases).
+Find the archives and checksums on [GitHub Releases](https://github.com/qigao/turboraft/releases).
+The release matrix includes separate Linux x64 builds for Clang and GCC,
+Linux and macOS arm64 builds for Clang, and Windows x64 builds for MSVC
+and LLVM-MinGW. Use `windows-llvm-mingw-x64` for FlowMQ's Windows toolchain.
+Verify the archive against `SHA256SUMS`. Compare the selected profile's
+`inputs` in the release manifest with `share/turboraft/sdk-inputs.json`
+and your upstream receipts before linking. The file records the Salts
+archive digests and the CHttp source revision. Keep each compiler's
+libraries, tools and runtime DLLs in separate prefixes.
 
 ### Source builds
 

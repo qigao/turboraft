@@ -49,7 +49,8 @@ runs:
         New-Item -ItemType Directory -Path .ci/native-inputs/locks -Force | Out-Null
         foreach ($triplet in ($env:INPUT_TRIPLETS -split '\s+' | Where-Object { $_ })) {
           $lock = ".ci/native-inputs/locks/$triplet.lock.json"
-          python $cli resolve-release "dependencies/$triplet.lock.json" --output-lock $lock
+          $descriptor = if ($triplet -eq 'qigao-x64-windows-llvm-mingw') { 'windows-llvm-mingw' } else { $triplet }
+          python $cli resolve-release "dependencies/$descriptor.lock.json" --output-lock $lock
           python $cli download $lock --destination .ci/native-inputs/blobs
         }
         foreach ($tool in @('re2c', 'lemon')) {
